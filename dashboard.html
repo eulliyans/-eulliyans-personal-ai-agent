@@ -1103,6 +1103,97 @@ function getAgentActionDecision(action) {
 }
 
 const supabaseClient = window.supabase.createClient(
+   // EULLIYAN AI CHAT CONNECTION
+
+const aiChatInput = document.getElementById("aiChatInput");
+const aiChatSend = document.getElementById("aiChatSend");
+const aiChatMessages = document.getElementById("aiChatMessages");
+const aiChatStatus = document.getElementById("aiChatStatus");
+
+function addAIChatMessage(sender, message, isError = false) {
+  const bubble = document.createElement("div");
+
+  bubble.style.cssText =
+    "max-width:90%;padding:13px 15px;border-radius:12px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;";
+
+  bubble.style.background = sender === "You"
+    ? "rgba(16,155,218,.18)"
+    : "var(--panel2)";
+
+  bubble.style.marginLeft = sender === "You" ? "auto" : "0";
+
+  if (isError) {
+    bubble.style.border = "1px solid rgba(255,153,153,.45)";
+  }
+
+  const label = document.createElement("strong");
+  label.textContent = sender;
+
+  const body = document.createElement("p");
+  body.textContent = message;
+  body.style.cssText = "margin:7px 0 0;color:var(--text);";
+
+  bubble.append(label, body);
+  aiChatMessages.appendChild(bubble);
+
+  aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+}
+
+async function sendAIChatMessage() {
+  const message = aiChatInput.value.trim();
+
+  if (!message || aiChatSend.disabled) return;
+
+  aiChatSend.disabled = true;
+  aiChatInput.disabled = true;
+  aiChatSend.textContent = "Thinking...";
+  aiChatStatus.textContent = "● EULLIYAN AI is thinking...";
+
+  addAIChatMessage("You", message);
+  aiChatInput.value = "";
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      "eulliyan-ai-chat",
+      { body: { message } }
+    );
+
+    if (error) {
+      console.error("AI function error:", error);
+      throw new Error(data?.error || "Could not reach the AI service.");
+    }
+
+    if (!data || typeof data.reply !== "string" || !data.reply.trim()) {
+      throw new Error(data?.error || "The AI returned an empty response.");
+    }
+
+    addAIChatMessage("EULLIYAN AI", data.reply);
+    aiChatStatus.textContent = "● Connected";
+
+  } catch (error) {
+    const errorMessage = error instanceof Error
+      ? error.message
+      : "Something went wrong. Please try again.";
+
+    addAIChatMessage("Notice", errorMessage, true);
+    aiChatStatus.textContent = "● Connection issue";
+
+  } finally {
+    aiChatSend.disabled = false;
+    aiChatInput.disabled = false;
+    aiChatSend.textContent = "➤ Send";
+    aiChatInput.focus();
+  }
+}
+
+aiChatSend.addEventListener("click", sendAIChatMessage);
+
+aiChatInput.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendAIChatMessage();
+  }
+});
   SUPABASE_URL,
   SUPABASE_ANON_KEY
 );
