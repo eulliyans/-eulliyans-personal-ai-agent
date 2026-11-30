@@ -1910,10 +1910,13 @@ document.getElementById("clientTaskForm")
             await loadClientTasks();
   });
 
-// PERSONAL PROJECTS - SAVE AND LOAD
+
+// PERSONAL PROJECTS - SAVE, LOAD, EDIT AND DELETE
 
 const personalProjectForm =
   document.getElementById("personalProjectForm");
+
+let editingProjectId = null;
 
 async function loadPersonalProjects() {
   const container =
@@ -1925,8 +1928,7 @@ async function loadPersonalProjects() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    container.textContent =
-      "Could not load projects: " + error.message;
+    container.textContent = "Could not load projects: " + error.message;
     return;
   }
 
@@ -1946,12 +1948,10 @@ async function loadPersonalProjects() {
     title.textContent = project.project_name;
 
     const type = document.createElement("p");
-    type.textContent =
-      "Type: " + (project.project_type || "Not set");
+    type.textContent = "Type: " + (project.project_type || "Not set");
 
     const description = document.createElement("p");
-    description.textContent =
-      project.description || "No description";
+    description.textContent = project.description || "No description";
 
     const status = document.createElement("p");
     status.textContent =
@@ -1978,62 +1978,146 @@ async function loadPersonalProjects() {
       card.appendChild(live);
     }
 
+    const actions = document.createElement("div");
+    actions.style.marginTop = "14px";
+    actions.style.display = "flex";
+    actions.style.gap = "10px";
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Edit";
+
+    editButton.addEventListener("click", () => {
+      editingProjectId = project.id;
+
+      document.getElementById("projectName").value =
+        project.project_name || "";
+
+      document.getElementById("projectType").value =
+        project.project_type || "";
+
+      document.getElementById("projectDescription").value =
+        project.description || "";
+
+      document.getElementById("projectRepository").value =
+        project.repository_url || "";
+
+      document.getElementById("projectLiveUrl").value =
+        project.live_url || "";
+
+      document.getElementById("projectStatus").value =
+        project.status || "in_progress";
+
+      document.getElementById("saveProjectBtn").textContent =
+        "Update Project";
+
+      document.getElementById("projectFormMessage").textContent =
+        "Editing: " + project.project_name;
+
+      personalProjectForm.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+
+    deleteButton.addEventListener("click", async () => {
+      const confirmed = confirm(
+        "Delete '" + project.project_name + "' permanently?"
+      );
+
+      if (!confirmed) return;
+
+      deleteButton.disabled = true;
+      deleteButton.textContent = "Deleting...";
+
+      const { error } = await supabaseClient
+        .from("personal_projects")
+        .delete()
+        .eq("id", project.id);
+
+      if (error) {
+        alert("Delete failed: " + error.message);
+        deleteButton.disabled = false;
+        deleteButton.textContent = "Delete";
+        return;
+      }
+
+      if (editingProjectId === project.id) {
+        resetProjectForm();
+      }
+
+      await loadPersonalProjects();
+    });
+
+    actions.append(editButton, deleteButton);
+    card.appendChild(actions);
     container.appendChild(card);
   });
+}
+
+function resetProjectForm() {
+  editingProjectId = null;
+  personalProjectForm.reset();
+
+  document.getElementById("projectStatus").value = "in_progress";
+  document.getElementById("saveProjectBtn").textContent = "Save Project";
+  document.getElementById("projectFormMessage").textContent = "";
 }
 
 personalProjectForm.addEventListener("submit", async event => {
   event.preventDefault();
 
-  const button =
-    document.getElementById("saveProjectBtn");
-
-  const message =
-    document.getElementById("projectFormMessage");
+  const button = document.getElementById("saveProjectBtn");
+  const message = document.getElementById("projectFormMessage");
 
   button.disabled = true;
-  message.textContent = "Saving project...";
+  message.textContent = editingProjectId
+    ? "Updating project..."
+    : "Saving project...";
 
   const projectData = {
-    project_name:
-      document.getElementById("projectName").value.trim(),
-
-    project_type:
-      document.getElementById("projectType").value.trim() || null,
-
-    description:
-      document.getElementById("projectDescription").value.trim() || null,
-
-    repository_url:
-      document.getElementById("projectRepository").value.trim() || null,
-
-    live_url:
-      document.getElementById("projectLiveUrl").value.trim() || null,
-
-    status:
-      document.getElementById("projectStatus").value
+    project_name: document.getElementById("projectName").value.trim(),
+    project_type: document.getElementById("projectType").value.trim() || null,
+    description: document.getElementById("projectDescription").value.trim() || null,
+    repository_url: document.getElementById("projectRepository").value.trim() || null,
+    live_url: document.getElementById("projectLiveUrl").value.trim() || null,
+    status: document.getElementById("projectStatus").value
   };
 
-  const { error } = await supabaseClient
-    .from("personal_projects")
-    .insert([projectData]);
+  let result;
+
+  if (editingProjectId) {
+    result = await supabaseClient
+      .from("personal_projects")
+      .update(projectData)
+      .eq("id", editingProjectId);
+  } else {
+    result = await supabaseClient
+      .from("personal_projects")
+      .insert([projectData]);
+  }
 
   button.disabled = false;
 
-  if (error) {
-    message.textContent = "Save failed: " + error.message;
+  if (result.error) {
+    message.textContent =
+      (editingProjectId ? "Update failed: " : "Save failed: ") +
+      result.error.message;
     return;
   }
 
-  message.textContent = "Project saved successfully!";
+  message.textContent = editingProjectId
+    ? "Project updated successfully!"
+    : "Project saved successfully!";
 
-  personalProjectForm.reset();
-  document.getElementById("projectStatus").value = "in_progress";
-
+  resetProjectForm();
   await loadPersonalProjects();
 });
 
-// Load projects after checking owner session
 supabaseClient.auth.getUser().then(({ data, error }) => {
   if (!error && data.user && data.user.id === OWNER_ID) {
     loadPersonalProjects();
