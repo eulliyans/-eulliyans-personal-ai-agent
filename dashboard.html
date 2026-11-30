@@ -988,75 +988,83 @@ document.getElementById("businessSearchForm")
 
 </section>
     
+
 <!-- PERSONAL PROJECTS -->
 <section class="page-section" id="projects">
 
-  <div class="card">
-    <h2>🚀 Personal Projects</h2>
-    <p>Manage your own projects and track their progress.</p>
+  <div class="card project-form-card">
+    <div class="project-heading">
+      <div class="project-heading-icon">🚀</div>
+      <div>
+        <h2>Personal Projects</h2>
+        <p>Manage your own projects and track their progress.</p>
+      </div>
+    </div>
 
-    <form id="personalProjectForm">
+    <form id="personalProjectForm" class="project-form">
 
-      <label>Project Name *</label>
-      <input
-        type="text"
-        id="projectName"
-        placeholder="EULLIYAN Personal Portfolio"
-        required
-      >
+      <div class="project-field">
+        <label for="projectName">Project Name *</label>
+        <input type="text" id="projectName"
+          placeholder="EULLIYAN Personal Portfolio" required>
+      </div>
 
-      <label>Project Type</label>
-      <input
-        type="text"
-        id="projectType"
-        placeholder="Website, Web App, Tool..."
-      >
+      <div class="project-field">
+        <label for="projectType">Project Type</label>
+        <input type="text" id="projectType"
+          placeholder="Website, Web App, Tool...">
+      </div>
 
-      <label>Description</label>
-      <textarea
-        id="projectDescription"
-        placeholder="Describe your project..."
-      ></textarea>
+      <div class="project-field project-full">
+        <label for="projectDescription">Description</label>
+        <textarea id="projectDescription"
+          placeholder="Describe your project..."></textarea>
+      </div>
 
-      <label>GitHub Repository URL</label>
-      <input
-        type="url"
-        id="projectRepository"
-        placeholder="https://github.com/..."
-      >
+      <div class="project-field">
+        <label for="projectRepository">GitHub Repository URL</label>
+        <input type="url" id="projectRepository"
+          placeholder="https://github.com/...">
+      </div>
 
-      <label>Live Website URL</label>
-      <input
-        type="url"
-        id="projectLiveUrl"
-        placeholder="https://..."
-      >
+      <div class="project-field">
+        <label for="projectLiveUrl">Live Website URL</label>
+        <input type="url" id="projectLiveUrl"
+          placeholder="https://...">
+      </div>
 
-      <label>Project Status</label>
-      <select id="projectStatus">
-        <option value="planning">Planning</option>
-        <option value="in_progress" selected>In Progress</option>
-        <option value="completed">Completed</option>
-        <option value="paused">Paused</option>
-      </select>
+      <div class="project-field project-full">
+        <label for="projectStatus">Project Status</label>
+        <select id="projectStatus">
+          <option value="planning">Planning</option>
+          <option value="in_progress" selected>In Progress</option>
+          <option value="completed">Completed</option>
+          <option value="paused">Paused</option>
+        </select>
+      </div>
 
-      <button type="submit" id="saveProjectBtn">
-        Save Project
-      </button>
+      <div class="project-full">
+        <button type="submit" id="saveProjectBtn">
+          Save Project
+        </button>
+        <p id="projectFormMessage"></p>
+      </div>
 
-      <p id="projectFormMessage"></p>
     </form>
   </div>
 
-  <div class="card">
-    <h2>My Projects</h2>
+  <div class="card project-list-card">
+    <div class="project-list-heading">
+      <h2>My Projects</h2>
+      <span>PROJECT COLLECTION</span>
+    </div>
+
     <div id="personalProjectList">
       <p class="empty">Loading projects...</p>
     </div>
   </div>
 
 </section>
-
 
     <!-- ACTIVITY LOGS -->
     <section class="page-section" id="activity">
