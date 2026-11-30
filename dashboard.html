@@ -1103,7 +1103,10 @@ function getAgentActionDecision(action) {
 }
 
 const supabaseClient = window.supabase.createClient(
-   // EULLIYAN AI CHAT CONNECTION
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+// EULLIYAN AI CHAT CONNECTION
 
 const aiChatInput = document.getElementById("aiChatInput");
 const aiChatSend = document.getElementById("aiChatSend");
@@ -1194,10 +1197,6 @@ aiChatInput.addEventListener("keydown", event => {
     sendAIChatMessage();
   }
 });
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
-
 // Verify owner session
 async function verifyOwner() {
   const { data, error } = await supabaseClient.auth.getUser();
