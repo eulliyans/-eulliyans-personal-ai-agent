@@ -1910,6 +1910,136 @@ document.getElementById("clientTaskForm")
             await loadClientTasks();
   });
 
+// PERSONAL PROJECTS - SAVE AND LOAD
+
+const personalProjectForm =
+  document.getElementById("personalProjectForm");
+
+async function loadPersonalProjects() {
+  const container =
+    document.getElementById("personalProjectList");
+
+  const { data, error } = await supabaseClient
+    .from("personal_projects")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent =
+      "Could not load projects: " + error.message;
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    container.textContent = "No personal projects yet.";
+    return;
+  }
+
+  data.forEach(project => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.marginTop = "12px";
+
+    const title = document.createElement("h3");
+    title.textContent = project.project_name;
+
+    const type = document.createElement("p");
+    type.textContent =
+      "Type: " + (project.project_type || "Not set");
+
+    const description = document.createElement("p");
+    description.textContent =
+      project.description || "No description";
+
+    const status = document.createElement("p");
+    status.textContent =
+      "Status: " + project.status.replaceAll("_", " ");
+
+    card.append(title, type, description, status);
+
+    if (project.repository_url) {
+      const repo = document.createElement("a");
+      repo.href = project.repository_url;
+      repo.textContent = "GitHub Repository";
+      repo.target = "_blank";
+      repo.rel = "noopener noreferrer";
+      card.appendChild(repo);
+    }
+
+    if (project.live_url) {
+      const live = document.createElement("a");
+      live.href = project.live_url;
+      live.textContent = "Live Website";
+      live.target = "_blank";
+      live.rel = "noopener noreferrer";
+      live.style.marginLeft = "12px";
+      card.appendChild(live);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+personalProjectForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button =
+    document.getElementById("saveProjectBtn");
+
+  const message =
+    document.getElementById("projectFormMessage");
+
+  button.disabled = true;
+  message.textContent = "Saving project...";
+
+  const projectData = {
+    project_name:
+      document.getElementById("projectName").value.trim(),
+
+    project_type:
+      document.getElementById("projectType").value.trim() || null,
+
+    description:
+      document.getElementById("projectDescription").value.trim() || null,
+
+    repository_url:
+      document.getElementById("projectRepository").value.trim() || null,
+
+    live_url:
+      document.getElementById("projectLiveUrl").value.trim() || null,
+
+    status:
+      document.getElementById("projectStatus").value
+  };
+
+  const { error } = await supabaseClient
+    .from("personal_projects")
+    .insert([projectData]);
+
+  button.disabled = false;
+
+  if (error) {
+    message.textContent = "Save failed: " + error.message;
+    return;
+  }
+
+  message.textContent = "Project saved successfully!";
+
+  personalProjectForm.reset();
+  document.getElementById("projectStatus").value = "in_progress";
+
+  await loadPersonalProjects();
+});
+
+// Load projects after checking owner session
+supabaseClient.auth.getUser().then(({ data, error }) => {
+  if (!error && data.user && data.user.id === OWNER_ID) {
+    loadPersonalProjects();
+  }
+});
+
 </script>
 
 </body>
