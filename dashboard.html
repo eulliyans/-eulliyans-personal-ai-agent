@@ -987,15 +987,76 @@ document.getElementById("businessSearchForm")
   </div>
 
 </section>
-    <!-- PERSONAL PROJECTS -->
-    <section class="page-section" id="projects">
-      <div class="card">
-        <h2>Personal Projects</h2>
-        <p class="empty">
-          Your personal projects and progress will be managed here.
-        </p>
-      </div>
-    </section>
+    
+<!-- PERSONAL PROJECTS -->
+<section class="page-section" id="projects">
+
+  <div class="card">
+    <h2>🚀 Personal Projects</h2>
+    <p>Manage your own projects and track their progress.</p>
+
+    <form id="personalProjectForm">
+
+      <label>Project Name *</label>
+      <input
+        type="text"
+        id="projectName"
+        placeholder="EULLIYAN Personal Portfolio"
+        required
+      >
+
+      <label>Project Type</label>
+      <input
+        type="text"
+        id="projectType"
+        placeholder="Website, Web App, Tool..."
+      >
+
+      <label>Description</label>
+      <textarea
+        id="projectDescription"
+        placeholder="Describe your project..."
+      ></textarea>
+
+      <label>GitHub Repository URL</label>
+      <input
+        type="url"
+        id="projectRepository"
+        placeholder="https://github.com/..."
+      >
+
+      <label>Live Website URL</label>
+      <input
+        type="url"
+        id="projectLiveUrl"
+        placeholder="https://..."
+      >
+
+      <label>Project Status</label>
+      <select id="projectStatus">
+        <option value="planning">Planning</option>
+        <option value="in_progress" selected>In Progress</option>
+        <option value="completed">Completed</option>
+        <option value="paused">Paused</option>
+      </select>
+
+      <button type="submit" id="saveProjectBtn">
+        Save Project
+      </button>
+
+      <p id="projectFormMessage"></p>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>My Projects</h2>
+    <div id="personalProjectList">
+      <p class="empty">Loading projects...</p>
+    </div>
+  </div>
+
+</section>
+
 
     <!-- ACTIVITY LOGS -->
     <section class="page-section" id="activity">
