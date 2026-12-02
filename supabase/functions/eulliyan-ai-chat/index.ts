@@ -108,9 +108,7 @@ export default {
       const profile = profileResult.data?.[0] ?? null;
 
       const knowledge = (knowledgeResult.data ?? [])
-        .filter((item: any) =>
-          item.is_active !== false && item.active !== false
-        );
+  .filter((item: any) => item.status === "active");
 
       const clients = clientsResult.data ?? [];
 
