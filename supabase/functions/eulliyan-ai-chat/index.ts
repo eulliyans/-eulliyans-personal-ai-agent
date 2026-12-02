@@ -205,7 +205,8 @@ function extractWebsiteInfo(html: string) {
     hasViewport
   };
 }
-
+export default {
+  fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
 
     // Owner-only access
     if (ctx.userClaims?.id !== OWNER_ID) {
