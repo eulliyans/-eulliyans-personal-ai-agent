@@ -1231,9 +1231,35 @@ async function sendAIChatMessage() {
     );
 
     if (error) {
-      console.error("AI function error:", error);
-      throw new Error(data?.error || "Could not reach the AI service.");
+  console.error("AI function error:", error);
+
+  let errorMessage =
+    error.message || "Could not reach the AI service.";
+
+  const response = error.context;
+
+  if (response && typeof response.clone === "function") {
+    try {
+      const responseText = await response.clone().text();
+
+      if (responseText) {
+        try {
+          const errorData = JSON.parse(responseText);
+          errorMessage =
+            errorData.error || errorData.message || errorMessage;
+        } catch {
+          errorMessage = responseText.slice(0, 500);
+        }
+      }
+
+      console.error("AI response status:", response.status);
+    } catch (readError) {
+      console.warn("Could not read error response:", readError);
     }
+  }
+
+  throw new Error(errorMessage);
+}
 
     if (!data || typeof data.reply !== "string" || !data.reply.trim()) {
       throw new Error(data?.error || "The AI returned an empty response.");
