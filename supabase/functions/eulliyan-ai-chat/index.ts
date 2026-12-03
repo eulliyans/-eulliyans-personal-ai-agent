@@ -85,78 +85,50 @@ async function validatePublicWebsiteHost(url: URL): Promise<boolean> {
     return false;
   }
 }
-async function fetchWebsiteHtml(url: URL): Promise<string> {
+
+async function fetchWebsiteHtmlThroughWorker(url: URL): Promise<string> {
+  const workerUrl = Deno.env.get("WORKER_URL");
+  const workerSecret = Deno.env.get("WORKER_API_SECRET");
+
+  if (!workerUrl || !workerSecret) {
+    throw new Error("Website fetch service is not configured.");
+  }
+
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
+  const timeout = setTimeout(() => controller.abort(), 12000);
 
   try {
-    const response = await fetch(url.toString(), {
-      method: "GET",
-      redirect: "manual",
-      signal: controller.signal,
+    const response = await fetch(workerUrl, {
+      method: "POST",
       headers: {
-        "User-Agent": "EULLIYAN-AI-Website-Analyzer/1.0",
-        "Accept": "text/html"
-      }
+        "Content-Type": "application/json",
+        "x-worker-secret": workerSecret
+      },
+      body: JSON.stringify({
+        url: url.toString()
+      }),
+      signal: controller.signal
     });
 
-    if (response.status >= 300 && response.status < 400) {
-  throw new Error("Website redirects are not supported yet.");
-}
+    const result = await response.json().catch(() => null);
 
-if (!response.ok) {
-  throw new Error(`Website returned status ${response.status}`);
-}
-
-    const contentType = (
-  response.headers.get("content-type") || ""
-)
-  .split(";")[0]
-  .trim()
-  .toLowerCase();
-
-if (contentType !== "text/html") {
-  throw new Error("This website did not return HTML.");
-}
-
-        const reader = response.body?.getReader();
-
-    if (!reader) {
-      throw new Error("Could not read website response.");
+    if (
+      !response.ok ||
+      result?.success !== true ||
+      typeof result?.html !== "string"
+    ) {
+      throw new Error(
+        result?.error || "Secure website fetching failed."
+      );
     }
 
-    const chunks: Uint8Array[] = [];
-    let totalSize = 0;
+    return result.html;
 
-    while (true) {
-      const { done, value } = await reader.read();
-
-      if (done) break;
-      if (!value) continue;
-
-      totalSize += value.length;
-
-      if (totalSize > 1_000_000) {
-        await reader.cancel();
-        throw new Error("Website HTML is too large.");
-      }
-
-      chunks.push(value);
-    }
-
-    const htmlBytes = new Uint8Array(totalSize);
-    let offset = 0;
-
-    for (const chunk of chunks) {
-      htmlBytes.set(chunk, offset);
-      offset += chunk.length;
-    }
-
-    return new TextDecoder().decode(htmlBytes);
   } finally {
     clearTimeout(timeout);
   }
 }
+
 
 function extractWebsiteInfo(html: string) {
   const cleanText = (value: string, maxLength: number) =>
@@ -267,17 +239,8 @@ const message = body?.message;
           );
         }
 
-        const isPublicHost = await validatePublicWebsiteHost(websiteUrl);
-
-        if (!isPublicHost) {
-          return Response.json(
-            { error: "This website could not pass the current DNS safety check. IPv6 websites are not supported yet." },
-            { status: 400 }
-          );
-        }
-
         try {
-          const html = await fetchWebsiteHtml(websiteUrl);
+          const html = await fetchWebsiteHtmlThroughWorker(websiteUrl);
           websiteAnalysis = extractWebsiteInfo(html);
         } catch (error) {
           console.error("Website analysis error:", error);
