@@ -2040,8 +2040,9 @@ async function loadPersonalProjects() {
 
   const { data, error } = await supabaseClient
     .from("personal_projects")
-    .select("*")
-    .order("created_at", { ascending: false });
+.select("*")
+.eq("is_deleted", false)
+.order("created_at", { ascending: false });
 
   if (error) {
     container.textContent = "Could not load projects: " + error.message;
@@ -2141,33 +2142,41 @@ async function loadPersonalProjects() {
     deleteButton.textContent = "Delete";
 
     deleteButton.addEventListener("click", async () => {
-      const confirmed = confirm(
-        "Delete '" + project.project_name + "' permanently?"
-      );
+  const confirmed = confirm(
+    "Move '" + project.project_name + "' to Trash?"
+  );
 
-      if (!confirmed) return;
+  if (!confirmed) return;
 
-      deleteButton.disabled = true;
-      deleteButton.textContent = "Deleting...";
+  deleteButton.disabled = true;
+  deleteButton.textContent = "Moving...";
 
-      const { error } = await supabaseClient
-        .from("personal_projects")
-        .delete()
-        .eq("id", project.id);
+  const { error } = await supabaseClient
+    .from("personal_projects")
+    .update({
+      is_deleted: true,
+      deleted_at: new Date().toISOString()
+    })
+    .eq("id", project.id);
 
-      if (error) {
-        alert("Delete failed: " + error.message);
-        deleteButton.disabled = false;
-        deleteButton.textContent = "Delete";
-        return;
-      }
+  if (error) {
+    alert("Move to Trash failed: " + error.message);
+    deleteButton.disabled = false;
+    deleteButton.textContent = "Move to Trash";
+    return;
+  }
 
-      if (editingProjectId === project.id) {
-        resetProjectForm();
-      }
+  if (editingProjectId === project.id) {
+    resetProjectForm();
+  }
 
-      await loadPersonalProjects();
-    });
+  await saveActivityLog(
+    "project_moved_to_trash",
+    "Project moved to Trash: " + project.project_name
+  );
+
+  await loadPersonalProjects();
+});
 
     actions.append(editButton, deleteButton);
     card.appendChild(actions);
