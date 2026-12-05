@@ -1067,14 +1067,19 @@ document.getElementById("businessSearchForm")
 </section>
 
     <!-- ACTIVITY LOGS -->
-    <section class="page-section" id="activity">
-      <div class="card">
-        <h2>Activity Logs</h2>
-        <p class="empty">
-          Your private AI activity and action history will be displayed here.
-        </p>
-      </div>
-    </section>
+<section class="page-section" id="activity">
+  <div class="card">
+    <h2>Activity Logs</h2>
+
+    <p class="empty">
+      Your private AI activity and action history.
+    </p>
+
+    <div id="activityLogList">
+      <p class="empty">Loading activity logs...</p>
+    </div>
+  </div>
+</section>
 
     <!-- SETTINGS -->
     <section class="page-section" id="settings">
@@ -1328,6 +1333,49 @@ async function saveActivityLog(actionType, description) {
   }
 
   return true;
+}
+   // LOAD ACTIVITY LOGS
+
+async function loadActivityLogs() {
+  const container = document.getElementById("activityLogList");
+
+  const { data, error } = await supabaseClient
+    .from("activity_logs")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    container.textContent = "Could not load activity logs: " + error.message;
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    container.innerHTML = '<p class="empty">No activity logs yet.</p>';
+    return;
+  }
+
+  data.forEach(log => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = log.action_type.replaceAll("_", " ");
+
+    const description = document.createElement("p");
+    description.textContent = log.description;
+
+    const result = document.createElement("p");
+    result.textContent = "Result: " + (log.result || "Unknown");
+
+    const date = document.createElement("small");
+    date.textContent = new Date(log.created_at).toLocaleString();
+
+    card.append(title, description, result, date);
+    container.appendChild(card);
+  });
 }
 // Load overview counts
 async function loadOverview() {
