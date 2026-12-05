@@ -1735,6 +1735,10 @@ navButtons.forEach(button => {
       section.classList.toggle("active", section.id === page);
     });
 // Load logs when Activity Logs page opens
+// Load Trash when Trash page opens
+if (page === "trash") {
+  loadTrash();
+}
 if (page === "activity") {
   loadActivityLogs();
 }
@@ -2233,7 +2237,7 @@ async function loadPersonalProjects() {
 
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
-    deleteButton.textContent = "Delete";
+    deleteButton.textContent = "Move to Trash";
 
     deleteButton.addEventListener("click", async () => {
   const confirmed = confirm(
