@@ -1963,10 +1963,16 @@ document.getElementById("clientTaskForm")
 
     message.textContent = "Task saved successfully!";
 
-    document.getElementById("clientTaskForm").reset();
-    document.getElementById("taskPriority").value = "medium";
+// Save activity log
+await saveActivityLog(
+  "task_created",
+  "New task created: " + taskData.task_title
+);
 
-            await loadClientTasks();
+document.getElementById("clientTaskForm").reset();
+document.getElementById("taskPriority").value = "medium";
+
+await loadClientTasks();
   });
 
 
@@ -2170,11 +2176,18 @@ personalProjectForm.addEventListener("submit", async event => {
   }
 
   message.textContent = editingProjectId
-    ? "Project updated successfully!"
-    : "Project saved successfully!";
+  ? "Project updated successfully!"
+  : "Project saved successfully!";
 
-  resetProjectForm();
-  await loadPersonalProjects();
+// Save activity log
+await saveActivityLog(
+  editingProjectId ? "project_updated" : "project_added",
+  (editingProjectId ? "Project updated: " : "New project added: ") +
+  projectData.project_name
+);
+
+resetProjectForm();
+await loadPersonalProjects();
 });
 
 supabaseClient.auth.getUser().then(({ data, error }) => {
