@@ -1309,7 +1309,26 @@ await loadClientTasks();
 await loadApprovalRequests();
   return true;
 }
+// EULLIYAN AI - ACTIVITY LOG SYSTEM
 
+async function saveActivityLog(actionType, description) {
+  const { error } = await supabaseClient
+    .from("activity_logs")
+    .insert([{
+      mode: "manual",
+      action_type: actionType,
+      description: description,
+      details: {},
+      result: "success"
+    }]);
+
+  if (error) {
+    console.error("Activity log failed:", error.message);
+    return false;
+  }
+
+  return true;
+}
 // Load overview counts
 async function loadOverview() {
   const tables = [
