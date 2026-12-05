@@ -1624,6 +1624,100 @@ const { data: allClients } = await supabaseClient
   card.append(type, title, clientName, deletedDate, restoreButton, deleteButton);
   container.appendChild(card);
 });
+   // Load deleted personal projects
+const { data: deletedProjects, error: projectTrashError } =
+  await supabaseClient
+    .from("personal_projects")
+    .select("*")
+    .eq("is_deleted", true)
+    .order("deleted_at", { ascending: false });
+
+if (projectTrashError) {
+  const errorMessage = document.createElement("p");
+  errorMessage.textContent =
+    "Could not load deleted projects: " + projectTrashError.message;
+  container.appendChild(errorMessage);
+  return;
+}
+
+(deletedProjects || []).forEach(project => {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const type = document.createElement("p");
+  type.textContent = "PERSONAL PROJECT";
+
+  const title = document.createElement("h3");
+  title.textContent = project.project_name;
+
+  const deletedDate = document.createElement("p");
+  deletedDate.textContent =
+    "Deleted: " + (project.deleted_at || "Unknown");
+
+  const restoreButton = document.createElement("button");
+  restoreButton.type = "button";
+  restoreButton.textContent = "Restore";
+
+  restoreButton.addEventListener("click", async () => {
+    if (!confirm("Restore this project?")) return;
+
+    restoreButton.disabled = true;
+
+    const { error } = await supabaseClient
+      .from("personal_projects")
+      .update({
+        is_deleted: false,
+        deleted_at: null
+      })
+      .eq("id", project.id)
+      .eq("is_deleted", true);
+
+    if (error) {
+      alert("Project restore failed: " + error.message);
+      restoreButton.disabled = false;
+      return;
+    }
+
+    await loadTrash();
+    await loadPersonalProjects();
+  });
+
+  const deleteButton = document.createElement("button");
+  deleteButton.type = "button";
+  deleteButton.textContent = "Permanent Delete";
+
+  deleteButton.addEventListener("click", async () => {
+    if (!confirm(
+      "WARNING: Permanently delete this project? This cannot be undone."
+    )) return;
+
+    deleteButton.disabled = true;
+
+    const { error } = await supabaseClient
+      .from("personal_projects")
+      .delete()
+      .eq("id", project.id)
+      .eq("is_deleted", true);
+
+    if (error) {
+      alert("Project delete failed: " + error.message);
+      deleteButton.disabled = false;
+      return;
+    }
+
+    await loadTrash();
+  });
+
+  card.append(
+    type,
+    title,
+    deletedDate,
+    restoreButton,
+    deleteButton
+  );
+
+  container.appendChild(card);
+});
 }
 
 // Sidebar navigation
