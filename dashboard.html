@@ -1640,7 +1640,10 @@ navButtons.forEach(button => {
     sections.forEach(section => {
       section.classList.toggle("active", section.id === page);
     });
-
+// Load logs when Activity Logs page opens
+if (page === "activity") {
+  loadActivityLogs();
+}
     document.getElementById("pageTitle").textContent =
       button.textContent.trim();
 
