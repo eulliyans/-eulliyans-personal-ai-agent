@@ -1516,45 +1516,39 @@ data.forEach(client => {
     "Deleted: " + (client.deleted_at || "Unknown");
 
   // Restore button
-    const restoreButton = document.createElement("button");
-    restoreButton.type = "button";
-    restoreButton.textContent = "Restore";
+const restoreButton = document.createElement("button");
+restoreButton.type = "button";
+restoreButton.textContent = "Restore";
 
-    restoreButton.addEventListener("click", async () => {
-      if (!confirm("Restore this client?")) return;
+restoreButton.addEventListener("click", async () => {
+  restoreButton.disabled = true;
 
-      restoreButton.disabled = true;
+  await restoreTrashRecord(
+    "client_leads",
+    client.id,
+    "client",
+    loadSavedClients
+  );
 
-      const { error } = await supabaseClient
-        .from("client_leads")
-        .update({
-          is_deleted: false,
-          deleted_at: null
-        })
-        .eq("id", client.id)
-        .eq("is_deleted", true);
+  restoreButton.disabled = false;
+});
 
-      if (error) {
-        alert("Restore failed: " + error.message);
-        restoreButton.disabled = false;
-        return;
-      }
+// Permanent Delete button
+const deleteButton = document.createElement("button");
+deleteButton.type = "button";
+deleteButton.textContent = "Permanent Delete";
 
-      await loadTrash();
-      await loadSavedClients();
-    });
+deleteButton.addEventListener("click", async () => {
+  deleteButton.disabled = true;
 
-    // Permanent Delete button
-    const deleteButton = document.createElement("button");
-    deleteButton.type = "button";
-    deleteButton.textContent = "Permanent Delete";
+  await permanentlyDeleteTrashRecord(
+    "client_leads",
+    client.id,
+    "client"
+  );
 
-    deleteButton.addEventListener("click", async () => {
-      if (!confirm(
-        "WARNING: Permanently delete this client? This cannot be undone."
-      )) return;
-
-      deleteButton.disabled = true;
+  deleteButton.disabled = false;
+});
 
       const { error } = await supabaseClient
         .from("client_leads")
@@ -1620,50 +1614,37 @@ const { data: allClients } = await supabaseClient
   deletedDate.textContent = "Deleted: " + (task.deleted_at || "Unknown");
 
   const restoreButton = document.createElement("button");
-  restoreButton.type = "button";
-  restoreButton.textContent = "Restore";
+restoreButton.type = "button";
+restoreButton.textContent = "Restore";
 
-  restoreButton.addEventListener("click", async () => {
-    if (!confirm("Restore this task?")) return;
+restoreButton.addEventListener("click", async () => {
+  restoreButton.disabled = true;
 
-    const { error } = await supabaseClient
-      .from("client_tasks")
-      .update({
-        is_deleted: false,
-        deleted_at: null
-      })
-      .eq("id", task.id)
-      .eq("is_deleted", true);
+  await restoreTrashRecord(
+    "client_tasks",
+    task.id,
+    "task",
+    loadClientTasks
+  );
 
-    if (error) {
-      alert("Task restore failed: " + error.message);
-      return;
-    }
+  restoreButton.disabled = false;
+});
 
-    await loadTrash();
-    await loadClientTasks();
-  });
+const deleteButton = document.createElement("button");
+deleteButton.type = "button";
+deleteButton.textContent = "Permanent Delete";
 
-  const deleteButton = document.createElement("button");
-  deleteButton.type = "button";
-  deleteButton.textContent = "Permanent Delete";
+deleteButton.addEventListener("click", async () => {
+  deleteButton.disabled = true;
 
-  deleteButton.addEventListener("click", async () => {
-    if (!confirm("Permanently delete this task? This cannot be undone.")) return;
+  await permanentlyDeleteTrashRecord(
+    "client_tasks",
+    task.id,
+    "task"
+  );
 
-    const { error } = await supabaseClient
-      .from("client_tasks")
-      .delete()
-      .eq("id", task.id)
-      .eq("is_deleted", true);
-
-    if (error) {
-      alert("Task delete failed: " + error.message);
-      return;
-    }
-
-    await loadTrash();
-  });
+  deleteButton.disabled = false;
+});
 
   card.append(type, title, clientName, deletedDate, restoreButton, deleteButton);
   container.appendChild(card);
