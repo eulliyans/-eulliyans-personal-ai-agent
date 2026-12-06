@@ -1437,6 +1437,50 @@ async function loadApprovalRequests() {
     container.appendChild(card);
   });
 }
+   // COMMON TRASH RESTORE FUNCTION
+async function restoreTrashRecord(table, id, label, refresh) {
+  if (!confirm(`Restore this ${label}?`)) return;
+
+  const { error } = await supabaseClient
+    .from(table)
+    .update({
+      is_deleted: false,
+      deleted_at: null
+    })
+    .eq("id", id)
+    .eq("is_deleted", true);
+
+  if (error) {
+    alert(`Restore failed: ${error.message}`);
+    return;
+  }
+
+  await loadTrash();
+
+  if (refresh) {
+    await refresh();
+  }
+}
+
+// COMMON PERMANENT DELETE FUNCTION
+async function permanentlyDeleteTrashRecord(table, id, label) {
+  if (!confirm(
+    `WARNING: Permanently delete this ${label}? This cannot be undone.`
+  )) return;
+
+  const { error } = await supabaseClient
+    .from(table)
+    .delete()
+    .eq("id", id)
+    .eq("is_deleted", true);
+
+  if (error) {
+    alert(`Permanent delete failed: ${error.message}`);
+    return;
+  }
+
+  await loadTrash();
+}
 // Load deleted clients
 
 // Load deleted clients
