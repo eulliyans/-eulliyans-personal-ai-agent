@@ -1549,22 +1549,7 @@ deleteButton.addEventListener("click", async () => {
 
   deleteButton.disabled = false;
 });
-
-      const { error } = await supabaseClient
-        .from("client_leads")
-        .delete()
-        .eq("id", client.id)
-        .eq("is_deleted", true);
-
-      if (error) {
-        alert("Permanent delete failed: " + error.message);
-        deleteButton.disabled = false;
-        return;
-      }
-
-      await loadTrash();
-    });
-
+   
     card.append(
       name,
       deletedDate,
