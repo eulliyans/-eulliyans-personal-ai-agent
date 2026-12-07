@@ -1680,58 +1680,37 @@ if (projectTrashError) {
     "Deleted: " + (project.deleted_at || "Unknown");
 
   const restoreButton = document.createElement("button");
-  restoreButton.type = "button";
-  restoreButton.textContent = "Restore";
+restoreButton.type = "button";
+restoreButton.textContent = "Restore";
 
-  restoreButton.addEventListener("click", async () => {
-    if (!confirm("Restore this project?")) return;
+restoreButton.addEventListener("click", async () => {
+  restoreButton.disabled = true;
 
-    restoreButton.disabled = true;
+  await restoreTrashRecord(
+    "personal_projects",
+    project.id,
+    "project",
+    loadPersonalProjects
+  );
 
-    const { error } = await supabaseClient
-      .from("personal_projects")
-      .update({
-        is_deleted: false,
-        deleted_at: null
-      })
-      .eq("id", project.id)
-      .eq("is_deleted", true);
+  restoreButton.disabled = false;
+});
 
-    if (error) {
-      alert("Project restore failed: " + error.message);
-      restoreButton.disabled = false;
-      return;
-    }
+const deleteButton = document.createElement("button");
+deleteButton.type = "button";
+deleteButton.textContent = "Permanent Delete";
 
-    await loadTrash();
-    await loadPersonalProjects();
-  });
+deleteButton.addEventListener("click", async () => {
+  deleteButton.disabled = true;
 
-  const deleteButton = document.createElement("button");
-  deleteButton.type = "button";
-  deleteButton.textContent = "Permanent Delete";
+  await permanentlyDeleteTrashRecord(
+    "personal_projects",
+    project.id,
+    "project"
+  );
 
-  deleteButton.addEventListener("click", async () => {
-    if (!confirm(
-      "WARNING: Permanently delete this project? This cannot be undone."
-    )) return;
-
-    deleteButton.disabled = true;
-
-    const { error } = await supabaseClient
-      .from("personal_projects")
-      .delete()
-      .eq("id", project.id)
-      .eq("is_deleted", true);
-
-    if (error) {
-      alert("Project delete failed: " + error.message);
-      deleteButton.disabled = false;
-      return;
-    }
-
-    await loadTrash();
-  });
+  deleteButton.disabled = false;
+});
 
   card.append(
     type,
