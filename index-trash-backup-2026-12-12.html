@@ -1,0 +1,2343 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+<title>Dashboard | EULLIYAN AI</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+/* =========================================
+   EULLIYAN AI — AQUA PREMIUM THEME
+   Dashboard + Client Finder
+========================================= */
+
+:root {
+  --bg: #071923;
+  --panel: #102936;
+  --panel2: #163746;
+
+  --aqua: #52D9E8;
+  --azure: #19BBE3;
+  --indigo: #109BDA;
+  --lagoon: #8BE9EA;
+
+  --text: #EAFBFF;
+  --muted: #A4C7D0;
+  --border: rgba(82, 217, 232, .20);
+
+  --shadow: 0 12px 35px rgba(0, 0, 0, .22);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(16,155,218,.17), transparent 38%),
+    radial-gradient(ellipse at 90% 85%, rgba(82,217,232,.09), transparent 42%),
+    var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  width: 245px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #102936, #091D29);
+  border-right: 1px solid var(--border);
+  padding: 25px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  text-align: center;
+  padding: 10px 0 30px;
+}
+
+.rabbit {
+  font-size: 43px;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 0 12px rgba(82,217,232,.25));
+}
+
+.brand h2 {
+  margin: 0;
+  letter-spacing: 2px;
+  color: var(--aqua);
+}
+
+.brand p {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.nav-label {
+  color: #7899A4;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin: 15px 10px;
+}
+
+.nav-button {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #A9C2CA;
+  text-align: left;
+  padding: 13px;
+  border-radius: 10px;
+  margin: 3px 0;
+  transition: .25s ease;
+}
+
+.nav-button:hover,
+.nav-button.active {
+  color: var(--lagoon);
+  background: rgba(25,187,227,.13);
+  border-color: rgba(82,217,232,.15);
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+}
+
+.logout {
+  width: 100%;
+  border: 1px solid rgba(255,133,133,.3);
+  background: rgba(255,100,100,.05);
+  color: #FF9999;
+  padding: 12px;
+  border-radius: 9px;
+  transition: .25s ease;
+}
+
+.logout:hover {
+  background: rgba(255,100,100,.12);
+}
+
+/* MAIN AREA */
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 28px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.owner {
+  color: var(--aqua);
+  font-size: 13px;
+}
+
+/* WELCOME */
+
+.welcome {
+  background:
+    linear-gradient(
+      120deg,
+      rgba(16,155,218,.25),
+      rgba(25,187,227,.10) 55%,
+      #102936
+    );
+  border: 1px solid rgba(82,217,232,.30);
+  border-radius: 18px;
+  padding: 28px;
+  margin-bottom: 25px;
+  box-shadow: var(--shadow);
+}
+
+.welcome h2 {
+  margin: 0 0 10px;
+  font-size: 25px;
+}
+
+.welcome p {
+  color: #B9D5DC;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.gold {
+  color: var(--aqua);
+}
+
+/* STATISTICS */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+/* CARDS */
+
+.card {
+  background: linear-gradient(
+    145deg,
+    rgba(22,55,70,.96),
+    rgba(16,41,54,.98)
+  );
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.16);
+  transition: border-color .25s ease, transform .25s ease;
+}
+
+.card:hover {
+  border-color: rgba(82,217,232,.42);
+}
+
+.stat-title {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stat-value {
+  font-size: 28px;
+  margin-top: 12px;
+  font-weight: bold;
+  color: var(--lagoon);
+}
+
+.section-title {
+  font-size: 17px;
+  margin: 28px 0 15px;
+}
+
+.grid-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.feature {
+  min-height: 135px;
+}
+
+.feature h3 {
+  margin: 0 0 10px;
+}
+
+.feature p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.feature-icon {
+  font-size: 25px;
+  margin-bottom: 12px;
+}
+
+.status {
+  color: #6EE7C1;
+  font-size: 12px;
+}
+
+/* PAGE SECTIONS */
+
+.page-section {
+  display: none;
+}
+
+.page-section.active {
+  display: block;
+}
+
+.empty {
+  color: var(--muted);
+  padding: 20px 0;
+  line-height: 1.7;
+}
+
+/* CLIENT FINDER */
+
+#clients > .card {
+  margin-bottom: 18px;
+}
+
+#clients h2 {
+  color: var(--text);
+  margin-top: 0;
+}
+
+#clients > .card > p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* CLIENT FORM */
+
+#clientLeadForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+#clientLeadForm label {
+  color: var(--lagoon);
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+#clientLeadForm input,
+#clientLeadForm textarea {
+  width: 100%;
+  background: #091F2B;
+  color: var(--text);
+  border: 1px solid rgba(82,217,232,.20);
+  border-radius: 10px;
+  padding: 13px 14px;
+  outline: none;
+  transition: .25s ease;
+}
+
+#clientLeadForm input {
+  min-height: 46px;
+}
+
+#clientLeadForm textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+#clientLeadForm input::placeholder,
+#clientLeadForm textarea::placeholder {
+  color: #718F99;
+}
+
+#clientLeadForm input:focus,
+#clientLeadForm textarea:focus {
+  border-color: var(--aqua);
+  box-shadow: 0 0 0 3px rgba(82,217,232,.09);
+}
+
+#saveClientBtn {
+  margin-top: 12px;
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  padding: 14px;
+  color: #06202B;
+  font-weight: bold;
+  background: linear-gradient(110deg, var(--indigo), var(--azure), var(--aqua));
+  transition: .25s ease;
+}
+
+#saveClientBtn:hover {
+  box-shadow: 0 0 22px rgba(82,217,232,.25);
+  transform: translateY(-1px);
+}
+
+#clientFormMessage {
+  font-size: 13px;
+  color: var(--lagoon);
+}
+
+/* SAVED CLIENTS */
+
+#savedClients {
+  display: grid;
+  gap: 12px;
+}
+
+#savedClients .card {
+  background: rgba(7,25,35,.55);
+  border-color: rgba(82,217,232,.16);
+  box-shadow: none;
+}
+
+#savedClients .card h3 {
+  color: var(--lagoon);
+  margin-top: 0;
+}
+
+#savedClients .card p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* MOBILE MENU */
+
+.mobile-menu {
+  display: none;
+  background: var(--panel2);
+  color: var(--aqua);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 12px;
+}
+
+#pageMessage {
+  color: #FF9999;
+  font-size: 13px;
+}
+
+/* TABLET */
+
+@media (max-width: 850px) {
+  .sidebar {
+    width: 205px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .layout {
+    display: block;
+  }
+
+  .sidebar {
+    display: none;
+    width: 100%;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar.open {
+    display: flex;
+  }
+
+  .mobile-menu {
+    display: block;
+  }
+
+  .main {
+    padding: 18px;
+  }
+
+  .topbar {
+    margin-bottom: 22px;
+  }
+
+  .topbar h1 {
+    font-size: 20px;
+  }
+
+  .grid-two {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome {
+    padding: 20px;
+  }
+
+  .welcome h2 {
+    font-size: 21px;
+  }
+
+  .stats {
+    gap: 10px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  #clientLeadForm input,
+  #clientLeadForm textarea {
+    font-size: 14px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+  <aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+      <div class="rabbit">🐇</div>
+      <h2>EULLIYAN AI</h2>
+      <p>PERSONAL BUSINESS AGENT</p>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <button class="nav-button active" data-page="overview">◈ Overview</button>
+    <button class="nav-button" data-page="agent">✧ AI Agent</button>
+    <button class="nav-button" data-page="clients">♙ Client Finder</button>
+    <button class="nav-button" data-page="work">▣ Client Work</button>
+    <button class="nav-button" data-page="approvals">🔐 Approval Queue</button>
+     <button class="nav-button" data-page="projects">◇ Personal Projects</button>
+
+    <div class="nav-label">MANAGEMENT</div>
+
+    <button class="nav-button" data-page="activity">▤ Activity Logs</button>
+     <button class="nav-button" data-page="trash">🗑 Trash / Recycle Bin</button>
+    <button class="nav-button" data-page="settings">⚙ Settings</button>
+
+    <div class="sidebar-bottom">
+      <button class="logout" id="logoutButton">↪ Logout</button>
+    </div>
+
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="mobile-menu" id="menuButton">☰</button>
+        <h1 id="pageTitle">Overview</h1>
+      </div>
+      <div class="owner">● OWNER ACCESS</div>
+    </header>
+
+    <p id="pageMessage"></p>
+
+    <!-- OVERVIEW -->
+    <section class="page-section active" id="overview">
+
+      <div class="welcome">
+        <h2>Welcome to <span class="gold">EULLIYAN AI</span></h2>
+        <p>
+          Your personal AI business workspace.
+          Manage your clients, projects and AI tools from one place.
+        </p>
+        <p class="status" style="margin-top:15px;">
+          ● Owner session verified
+        </p>
+      </div>
+
+      <div class="stats">
+        <div class="card">
+          <div class="stat-title">Total Clients</div>
+          <div class="stat-value" id="clientCount">—</div>
+        </div>
+
+        <div class="card">
+          <div class="stat-title">Personal Projects</div>
+          <div class="stat-value" id="projectCount">—</div>
+        </div>
+
+        <div class="card">
+          <div class="stat-title">Activity Records</div>
+          <div class="stat-value" id="activityCount">—</div>
+        </div>
+
+        <div class="card">
+          <div class="stat-title">Pending Approvals</div>
+          <div class="stat-value" id="approvalCount">—</div>
+        </div>
+      </div>
+
+      <h2 class="section-title">Workspace</h2>
+
+      <div class="grid-two">
+
+        <div class="card feature">
+          <div class="feature-icon">🐇</div>
+          <h3>Personal AI Agent</h3>
+          <p>Your intelligent business assistant workspace.</p>
+        </div>
+
+        <div class="card feature">
+          <div class="feature-icon">♙</div>
+          <h3>Client Discovery</h3>
+          <p>Organize and manage potential business clients.</p>
+        </div>
+
+        <div class="card feature">
+          <div class="feature-icon">💼</div>
+          <h3>Client Work</h3>
+          <p>Keep track of your business work and tasks.</p>
+        </div>
+
+        <div class="card feature">
+          <div class="feature-icon">🔐</div>
+          <h3>Owner Control</h3>
+          <p>Manage your AI tools and review activity records.</p>
+        </div>
+
+      </div>
+    </section>
+
+    
+
+<!-- AI AGENT -->
+<section class="page-section" id="agent">
+
+  <div class="card">
+    <div class="feature-icon">🐇</div>
+    <h2>Personal AI Agent</h2>
+    <p class="empty">
+      Your Personal Business Agent will help you learn, organize work and grow EULLIYAN'S.
+    </p>
+    <span class="status">● Chat Interface Ready — AI connection pending</span>
+  </div>
+
+  
+<!-- AI CHAT INTERFACE -->
+<h2 class="section-title">AI Assistant Chat</h2>
+
+<div class="card" style="padding:0;overflow:hidden;">
+
+  <div style="padding:18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;">
+    <div style="font-size:30px;">🐇</div>
+    <div>
+      <h3 style="margin:0;">EULLIYAN AI Assistant</h3>
+      <span class="status" id="aiChatStatus">● AI connection ready</span>
+    </div>
+  </div>
+
+  <div id="aiChatMessages" aria-live="polite" style="padding:20px;min-height:220px;max-height:420px;overflow-y:auto;">
+    <div style="background:var(--panel2);padding:15px;border-radius:12px;max-width:90%;">
+      <strong>Hello! 👋</strong>
+      <p style="color:var(--muted);line-height:1.7;margin-bottom:0;">
+        I am your Personal Business Assistant.
+        Ask me about client discovery, web development,
+        business planning and organizing your work.
+        I will explain everything step by step.
+      </p>
+    </div>
+  </div>
+
+  <div style="padding:15px;border-top:1px solid var(--border);">
+
+    <textarea
+      id="aiChatInput"
+      placeholder="Write a message to EULLIYAN AI..."
+      maxlength="4000"
+      rows="3"
+      style="width:100%;min-height:65px;background:#091F2B;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:13px;resize:vertical;"
+    ></textarea>
+
+    <div style="display:flex;gap:10px;margin-top:12px;">
+
+      <button
+        type="button"
+        id="aiChatSend"
+        style="flex:1;padding:13px;border:0;border-radius:10px;background:linear-gradient(110deg,var(--indigo),var(--azure),var(--aqua));color:#06202B;font-weight:bold;"
+      >
+        ➤ Send
+      </button>
+
+      <button
+        type="button"
+        disabled
+        title="Voice feature will be added later"
+        style="padding:13px 18px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--aqua);opacity:.7;"
+      >
+        🎙 Voice
+      </button>
+
+    </div>
+
+    <p style="font-size:11px;color:var(--muted);margin-bottom:0;">
+      Voice input will be configured later.
+      Avoid sharing confidential client information during testing.
+    </p>
+
+  </div>
+</div>
+
+  <!-- EXISTING OPERATING RULES -->
+  <h2 class="section-title">Agent Operating Rules</h2>
+
+  <p class="empty">
+    These are the agreed permission rules for the Agent.
+    Actual AI conversation and task execution will be connected in later development steps.
+  </p>
+
+  <div class="grid-two">
+
+    <div class="card feature">
+      <div class="feature-icon">📘</div>
+      <h3>Teach Me Mode</h3>
+      <p>
+        When you do not understand a task, the Agent will explain what to do,
+        why it is needed and how to complete it step by step in simple language.
+      </p>
+      <span class="status">● Guidance rule defined</span>
+    </div>
+
+    <div class="card feature">
+      <div class="feature-icon">⚙️</div>
+      <h3>Auto Mode</h3>
+      <p>
+        The Agent may handle approved low-risk work such as organizing client
+        information, preparing drafts and managing routine task updates.
+      </p>
+      <span class="status">● Limited automation planned</span>
+    </div>
+
+    <div class="card feature">
+      <div class="feature-icon">🛡️</div>
+      <h3>Owner Approval</h3>
+      <p>
+        Payments, spending, contracts, important commitments and sending
+        messages on your behalf must wait for your review and approval.
+      </p>
+      <span class="status">● Owner control required</span>
+    </div>
+
+    <div class="card feature">
+      <div class="feature-icon">💡</div>
+      <h3>Suggest Mode</h3>
+      <p>
+        The Agent will research and prepare recommendations for you to review.
+        You decide whether to accept, change or reject each proposal.
+      </p>
+      <span class="status">● Recommendation rule defined</span>
+    </div>
+
+  </div>
+</section>
+
+    <!-- CLIENTS -->
+<section class="page-section" id="clients">
+ <!-- GOOGLE BUSINESS DISCOVERY -->
+<div class="card" style="margin-bottom:18px;">
+  <h2>🔎 Google Business Discovery</h2>
+  <p>Find local businesses and explore potential clients.</p>
+
+  <form id="businessSearchForm"
+    style="display:flex;flex-direction:column;gap:12px;margin-top:18px;">
+
+    <label style="color:var(--lagoon);">Business Category</label>
+    <input
+      type="text"
+      id="businessCategory"
+      placeholder="Cafe, Restaurant, Salon..."
+      required
+      style="width:100%;background:#091F2B;color:var(--text);
+      border:1px solid var(--border);border-radius:10px;
+      padding:13px;min-height:46px;"
+    >
+
+    <label style="color:var(--lagoon);">City</label>
+    <input
+      type="text"
+      id="businessCity"
+      placeholder="Jeddah, Saudi Arabia"
+      required
+      style="width:100%;background:#091F2B;color:var(--text);
+      border:1px solid var(--border);border-radius:10px;
+      padding:13px;min-height:46px;"
+    >
+
+    <button type="submit"
+      style="width:100%;border:0;border-radius:10px;
+      padding:14px;color:#06202B;font-weight:bold;
+      background:linear-gradient(110deg,var(--indigo),var(--azure),var(--aqua));">
+      Search Businesses on Google Maps
+    </button>
+
+  </form>
+</div>
+
+<script>
+document.getElementById("businessSearchForm")
+  .addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const category =
+      document.getElementById("businessCategory").value.trim();
+
+    const city =
+      document.getElementById("businessCity").value.trim();
+
+    const searchQuery = category + " in " + city;
+
+    const googleMapsUrl =
+      "https://www.google.com/maps/search/?api=1&query=" +
+      encodeURIComponent(searchQuery);
+
+    window.open(googleMapsUrl, "_blank");
+  });
+</script>
+   <div class="card">
+    <h2>Client Finder</h2>
+    <p>Discover and organize potential business clients.</p>
+
+    <form id="clientLeadForm">
+
+      <label>Business Name *</label>
+      <input
+        type="text"
+        id="businessName"
+        placeholder="Enter business name"
+        required
+      >
+
+      <label>Website URL</label>
+      <input
+        type="url"
+        id="websiteUrl"
+        placeholder="https://example.com"
+      >
+
+      <label>Platform</label>
+      <input
+        type="text"
+        id="platform"
+        placeholder="Google, Facebook, Instagram..."
+      >
+<label>Opportunity Source</label>
+<select
+  id="opportunitySource"
+  style="width:100%;background:#091F2B;color:var(--text);border:1px solid rgba(82,217,232,.20);border-radius:10px;padding:13px 14px;min-height:46px;"
+>
+    <option value="">Select Source</option>
+  <option value="Google">Google</option>
+  <option value="Facebook">Facebook</option>
+  <option value="Instagram">Instagram</option>
+  <option value="Upwork">Upwork</option>
+  <option value="LinkedIn">LinkedIn</option>
+  <option value="Other">Other</option>
+</select>
+
+<label>Opportunity Link</label>
+<input
+  type="url"
+  id="opportunityLink"
+  placeholder="https://..."
+>
+
+<label>Opportunity Description</label>
+<textarea
+  id="opportunityDescription"
+  placeholder="Describe the project, job or business opportunity..."
+></textarea>
+      <label>Contact Details</label>
+      <textarea
+        id="contactDetails"
+        placeholder="Email, phone, contact person..."
+      ></textarea>
+
+      <label>Identified Problem</label>
+      <textarea
+        id="identifiedProblem"
+        placeholder="What problem does this business have?"
+      ></textarea>
+
+      <label>Proposed Solution</label>
+      <textarea
+        id="proposedSolution"
+        placeholder="How can EULLIYAN'S help?"
+      ></textarea>
+
+      <button type="submit" id="saveClientBtn">
+        Save Client
+      </button>
+
+      <p id="clientFormMessage"></p>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Saved Clients</h2>
+     <label for="sourceFilter">Filter by Opportunity Source</label>
+
+<select id="sourceFilter"
+  style="width:100%;background:#091F2B;color:var(--text);border:1px solid rgba(82,217,232,.20);border-radius:10px;padding:13px 14px;min-height:46px;margin:12px 0;">
+  <option value="all">All Sources</option>
+  <option value="Google">Google</option>
+  <option value="Facebook">Facebook</option>
+  <option value="Instagram">Instagram</option>
+  <option value="Upwork">Upwork</option>
+  <option value="LinkedIn">LinkedIn</option>
+  <option value="Other">Other</option>
+</select>
+    <div id="savedClients">
+      <p class="empty">Loading saved clients...</p>
+    </div>
+  </div>
+</section>
+     <!-- TRASH / RECYCLE BIN -->
+<section class="page-section" id="trash">
+  <div class="card">
+    <h2>Trash / Recycle Bin</h2>
+    <p>Removed clients are kept here until restored or permanently deleted.</p>
+
+    <div id="trashClients">
+      <p class="empty">Loading trash...</p>
+    </div>
+  </div>
+</section>
+
+    
+<!-- CLIENT WORK -->
+<section class="page-section" id="work">
+
+  <div class="card">
+    <h2>💼 Client Work</h2>
+    <p class="empty">
+      Create tasks, manage client work and track progress.
+    </p>
+
+    <form id="clientTaskForm">
+
+      <label> Select Client *</label>
+      <select id="taskClientId" required
+        style="width:100%;background:#091F2B;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:13px;min-height:46px;">
+        <option value="">Loading clients...</option>
+      </select>
+
+      <label>Task Title *</label>
+      <input type="text" id="taskTitle"
+        placeholder="e.g. Fix website mobile layout" required>
+
+      <label>Description</label>
+      <textarea id="taskDescription"
+        placeholder="Describe what needs to be done..."></textarea>
+
+      <label>Priority</label>
+      <select id="taskPriority"
+        style="width:100%;background:#091F2B;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:13px;min-height:46px;">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+      </select>
+
+      <label>Deadline</label>
+      <input type="date" id="taskDueDate">
+
+      <button type="submit" id="saveTaskBtn">
+        Save Task
+      </button>
+
+      <p id="taskFormMessage"></p>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>My Tasks</h2>
+    <div id="clientTaskList">
+      <p class="empty">Loading tasks...</p>
+    </div>
+  </div>
+
+</section>
+
+<!-- OWNER APPROVAL QUEUE -->
+<section class="page-section" id="approvals">
+
+  <div class="card">
+    <h2>🔐 Owner Approval Queue</h2>
+
+    <p class="empty">
+      Review and manage actions that require your approval.
+    </p>
+
+    <div id="approvalRequestList">
+      <p class="empty">Loading approval requests...</p>
+    </div>
+  </div>
+
+</section>
+    
+
+<!-- PERSONAL PROJECTS -->
+<section class="page-section" id="projects">
+
+  <div class="card project-form-card">
+    <div class="project-heading">
+      <div class="project-heading-icon">🚀</div>
+      <div>
+        <h2>Personal Projects</h2>
+        <p>Manage your own projects and track their progress.</p>
+      </div>
+    </div>
+
+    <form id="personalProjectForm" class="project-form">
+
+      <div class="project-field">
+        <label for="projectName">Project Name *</label>
+        <input type="text" id="projectName"
+          placeholder="EULLIYAN Personal Portfolio" required>
+      </div>
+
+      <div class="project-field">
+        <label for="projectType">Project Type</label>
+        <input type="text" id="projectType"
+          placeholder="Website, Web App, Tool...">
+      </div>
+
+      <div class="project-field project-full">
+        <label for="projectDescription">Description</label>
+        <textarea id="projectDescription"
+          placeholder="Describe your project..."></textarea>
+      </div>
+
+      <div class="project-field">
+        <label for="projectRepository">GitHub Repository URL</label>
+        <input type="url" id="projectRepository"
+          placeholder="https://github.com/...">
+      </div>
+
+      <div class="project-field">
+        <label for="projectLiveUrl">Live Website URL</label>
+        <input type="url" id="projectLiveUrl"
+          placeholder="https://...">
+      </div>
+
+      <div class="project-field project-full">
+        <label for="projectStatus">Project Status</label>
+        <select id="projectStatus">
+          <option value="planning">Planning</option>
+          <option value="in_progress" selected>In Progress</option>
+          <option value="completed">Completed</option>
+          <option value="paused">Paused</option>
+        </select>
+      </div>
+
+      <div class="project-full">
+        <button type="submit" id="saveProjectBtn">
+          Save Project
+        </button>
+        <p id="projectFormMessage"></p>
+      </div>
+
+    </form>
+  </div>
+
+  <div class="card project-list-card">
+    <div class="project-list-heading">
+      <h2>My Projects</h2>
+      <span>PROJECT COLLECTION</span>
+    </div>
+
+    <div id="personalProjectList">
+      <p class="empty">Loading projects...</p>
+    </div>
+  </div>
+
+</section>
+
+    <!-- ACTIVITY LOGS -->
+<section class="page-section" id="activity">
+  <div class="card">
+    <h2>Activity Logs</h2>
+
+    <p class="empty">
+      Your private AI activity and action history.
+    </p>
+
+    <div id="activityLogList">
+      <p class="empty">Loading activity logs...</p>
+    </div>
+  </div>
+</section>
+
+    <!-- SETTINGS -->
+    <section class="page-section" id="settings">
+      <div class="card">
+        <h2>Agent Settings</h2>
+        <p class="empty">
+          Owner permissions, AI tools and approval controls will be configured here.
+        </p>
+      </div>
+    </section>
+
+    <footer style="text-align:center;color:#666;font-size:11px;margin-top:40px;">
+      EULLIYAN AI © 2026 · OWNER CONTROL CENTER
+    </footer>
+
+  </main>
+</div>
+
+<script>
+const SUPABASE_URL = "https://byajjrvolofvgewpwswk.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_2FjcIO6DkXPNInB6KUngVg_4_cAx4Z2";
+const OWNER_ID = "da203003-ec49-4675-8c6a-740f5fd3b6c5";
+
+// EULLIYAN AI - CENTRAL PERMISSION POLICY
+
+const AGENT_PERMISSION_POLICY = {
+  auto: [
+    "organize_client_info",
+    "create_internal_task_draft",
+    "update_routine_task_status"
+  ],
+
+  suggest: [
+    "research_business",
+    "analyze_website",
+    "draft_client_message",
+    "prepare_proposal"
+  ],
+
+  approval: [
+    "send_message",
+    "publish_content",
+    "accept_contract",
+    "make_payment",
+    "spend_money",
+    "commit_to_client"
+  ]
+};
+
+// Check permission before an agent action
+function getAgentPermission(action) {
+  if (AGENT_PERMISSION_POLICY.auto.includes(action)) {
+    return "auto";
+  }
+
+  if (AGENT_PERMISSION_POLICY.suggest.includes(action)) {
+    return "suggest";
+  }
+
+  // Unknown or sensitive actions require owner approval
+  if (AGENT_PERMISSION_POLICY.approval.includes(action)) {
+    return "approval_required";
+  }
+
+  return "approval_required";
+}
+
+// EULLIYAN AI - ACTION PERMISSION GATE
+
+function getAgentActionDecision(action) {
+  const permission = getAgentPermission(action);
+
+  if (permission === "auto") {
+    return {
+      mode: "auto",
+      allowed: true,
+      requiresOwnerApproval: false
+    };
+  }
+
+  if (permission === "suggest") {
+    return {
+      mode: "suggest",
+      allowed: true,
+      requiresOwnerApproval: true,
+      externalActionAllowed: false
+    };
+  }
+
+  return {
+    mode: "approval",
+    allowed: false,
+    requiresOwnerApproval: true
+  };
+}
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+// EULLIYAN AI CHAT CONNECTION
+
+const aiChatInput = document.getElementById("aiChatInput");
+const aiChatSend = document.getElementById("aiChatSend");
+const aiChatMessages = document.getElementById("aiChatMessages");
+const aiChatStatus = document.getElementById("aiChatStatus");
+
+function addAIChatMessage(sender, message, isError = false) {
+  const bubble = document.createElement("div");
+
+  bubble.style.cssText =
+    "max-width:90%;padding:13px 15px;border-radius:12px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;";
+
+  bubble.style.background = sender === "You"
+    ? "rgba(16,155,218,.18)"
+    : "var(--panel2)";
+
+  bubble.style.marginLeft = sender === "You" ? "auto" : "0";
+
+  if (isError) {
+    bubble.style.border = "1px solid rgba(255,153,153,.45)";
+  }
+
+  const label = document.createElement("strong");
+  label.textContent = sender;
+
+  const body = document.createElement("p");
+  body.textContent = message;
+  body.style.cssText = "margin:7px 0 0;color:var(--text);";
+
+  bubble.append(label, body);
+  aiChatMessages.appendChild(bubble);
+
+  aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+}
+
+async function sendAIChatMessage() {
+  const message = aiChatInput.value.trim();
+
+  if (!message || aiChatSend.disabled) return;
+
+  aiChatSend.disabled = true;
+  aiChatInput.disabled = true;
+  aiChatSend.textContent = "Thinking...";
+  aiChatStatus.textContent = "● EULLIYAN AI is thinking...";
+
+  addAIChatMessage("You", message);
+  aiChatInput.value = "";
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      "eulliyan-ai-chat",
+      { body: { message } }
+    );
+
+    if (error) {
+  console.error("AI function error:", error);
+
+  let errorMessage =
+    error.message || "Could not reach the AI service.";
+
+  const response = error.context;
+
+  if (response && typeof response.clone === "function") {
+    try {
+      const responseText = await response.clone().text();
+
+      if (responseText) {
+        try {
+          const errorData = JSON.parse(responseText);
+          errorMessage =
+            errorData.error || errorData.message || errorMessage;
+        } catch {
+          errorMessage = responseText.slice(0, 500);
+        }
+      }
+
+      console.error("AI response status:", response.status);
+    } catch (readError) {
+      console.warn("Could not read error response:", readError);
+    }
+  }
+
+  throw new Error(errorMessage);
+}
+
+    if (!data || typeof data.reply !== "string" || !data.reply.trim()) {
+      throw new Error(data?.error || "The AI returned an empty response.");
+    }
+
+    addAIChatMessage("EULLIYAN AI", data.reply);
+    aiChatStatus.textContent = "● Connected";
+
+  } catch (error) {
+    const errorMessage = error instanceof Error
+      ? error.message
+      : "Something went wrong. Please try again.";
+
+    addAIChatMessage("Notice", errorMessage, true);
+    aiChatStatus.textContent = "● Connection issue";
+
+  } finally {
+    aiChatSend.disabled = false;
+    aiChatInput.disabled = false;
+    aiChatSend.textContent = "➤ Send";
+    aiChatInput.focus();
+  }
+}
+
+aiChatSend.addEventListener("click", sendAIChatMessage);
+
+aiChatInput.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendAIChatMessage();
+  }
+});
+// Verify owner session
+async function verifyOwner() {
+  const { data, error } = await supabaseClient.auth.getUser();
+
+  if (error || !data.user || data.user.id !== OWNER_ID) {
+    await supabaseClient.auth.signOut();
+    window.location.replace("./login.html");
+    return false;
+  }
+
+await loadOverview();
+await loadSavedClients();
+await loadTrash();
+await loadClientTasks();
+await loadApprovalRequests();
+  return true;
+}
+// EULLIYAN AI - ACTIVITY LOG SYSTEM
+
+async function saveActivityLog(actionType, description) {
+  const { error } = await supabaseClient
+    .from("activity_logs")
+    .insert([{
+      mode: "manual",
+      action_type: actionType,
+      description: description,
+      details: {},
+      result: "success"
+    }]);
+
+  if (error) {
+    console.error("Activity log failed:", error.message);
+    return false;
+  }
+
+  return true;
+}
+   // LOAD ACTIVITY LOGS
+
+async function loadActivityLogs() {
+  const container = document.getElementById("activityLogList");
+
+  const { data, error } = await supabaseClient
+    .from("activity_logs")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    container.textContent = "Could not load activity logs: " + error.message;
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    container.innerHTML = '<p class="empty">No activity logs yet.</p>';
+    return;
+  }
+
+  data.forEach(log => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = log.action_type.replaceAll("_", " ");
+
+    const description = document.createElement("p");
+    description.textContent = log.description;
+
+    const result = document.createElement("p");
+    result.textContent = "Result: " + (log.result || "Unknown");
+
+    const date = document.createElement("small");
+    date.textContent = new Date(log.created_at).toLocaleString();
+
+    card.append(title, description, result, date);
+    container.appendChild(card);
+  });
+}
+// Load overview counts
+async function loadOverview() {
+  const tables = [
+    ["client_leads", "clientCount"],
+    ["personal_projects", "projectCount"],
+    ["activity_logs", "activityCount"],
+    ["approval_requests", "approvalCount"]
+  ];
+
+  for (const [table, elementId] of tables) {
+    const { count, error } = await supabaseClient
+      .from(table)
+      .select("*", { count: "exact", head: true });
+
+    document.getElementById(elementId).textContent =
+      error ? "—" : count;
+  }
+}
+   // Load Owner Approval Requests
+async function loadApprovalRequests() {
+  const container = document.getElementById("approvalRequestList");
+
+  const { data, error } = await supabaseClient
+    .from("approval_requests")
+    .select("*")
+    .eq("status", "pending")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Could not load requests: " + error.message;
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    container.textContent = "No pending approval requests.";
+    return;
+  }
+
+  data.forEach(request => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = request.requested_action;
+
+    const description = document.createElement("p");
+    description.textContent = request.description;
+
+    const mode = document.createElement("p");
+    mode.textContent = "Mode: " + request.mode;
+
+    const date = document.createElement("small");
+    date.textContent = new Date(request.created_at).toLocaleString();
+
+    card.append(title, description, mode, date);
+    container.appendChild(card);
+  });
+}
+   // COMMON TRASH RESTORE FUNCTION
+async function restoreTrashRecord(table, id, label, refresh) {
+  if (!confirm(`Restore this ${label}?`)) return;
+
+  const { error } = await supabaseClient
+    .from(table)
+    .update({
+      is_deleted: false,
+      deleted_at: null
+    })
+    .eq("id", id)
+    .eq("is_deleted", true);
+
+  if (error) {
+    alert(`Restore failed: ${error.message}`);
+    return;
+  }
+
+  await loadTrash();
+
+  if (refresh) {
+    await refresh();
+  }
+}
+
+// COMMON PERMANENT DELETE FUNCTION
+async function permanentlyDeleteTrashRecord(table, id, label) {
+  if (!confirm(
+    `WARNING: Permanently delete this ${label}? This cannot be undone.`
+  )) return;
+
+  const { error } = await supabaseClient
+    .from(table)
+    .delete()
+    .eq("id", id)
+    .eq("is_deleted", true);
+
+  if (error) {
+    alert(`Permanent delete failed: ${error.message}`);
+    return;
+  }
+
+  await loadTrash();
+}
+// Load deleted clients
+
+// Load deleted clients
+async function loadTrash() {
+  const container = document.getElementById("trashClients");
+
+  const { data, error } = await supabaseClient
+    .from("client_leads")
+    .select("*")
+    .eq("is_deleted", true)
+    .order("deleted_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Could not load trash: " + error.message;
+    return;
+  }
+
+ container.innerHTML = "";
+
+ if (!data || data.length === 0) {
+   container.innerHTML = "";
+ }
+
+data.forEach(client => {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const name = document.createElement("h3");
+  name.textContent = client.business_name;
+
+  const deletedDate = document.createElement("p");
+  deletedDate.textContent =
+    "Deleted: " + (client.deleted_at || "Unknown");
+
+  // Restore button
+const restoreButton = document.createElement("button");
+restoreButton.type = "button";
+restoreButton.textContent = "Restore";
+
+restoreButton.addEventListener("click", async () => {
+  restoreButton.disabled = true;
+
+  await restoreTrashRecord(
+    "client_leads",
+    client.id,
+    "client",
+    loadSavedClients
+  );
+
+  restoreButton.disabled = false;
+});
+
+// Permanent Delete button
+const deleteButton = document.createElement("button");
+deleteButton.type = "button";
+deleteButton.textContent = "Permanent Delete";
+
+deleteButton.addEventListener("click", async () => {
+  deleteButton.disabled = true;
+
+  await permanentlyDeleteTrashRecord(
+    "client_leads",
+    client.id,
+    "client"
+  );
+
+  deleteButton.disabled = false;
+});
+   
+    card.append(
+      name,
+      deletedDate,
+      restoreButton,
+      deleteButton
+    );
+
+    container.appendChild(card);
+  });
+   // Load deleted tasks in the same Trash
+const { data: deletedTasks, error: taskTrashError } = await supabaseClient
+  .from("client_tasks")
+  .select("*")
+  .eq("is_deleted", true)
+  .order("deleted_at", { ascending: false });
+
+if (taskTrashError) {
+  const errorMessage = document.createElement("p");
+  errorMessage.textContent = "Could not load deleted tasks: " + taskTrashError.message;
+  container.appendChild(errorMessage);
+  return;
+}
+
+const { data: allClients } = await supabaseClient
+  .from("client_leads")
+  .select("id, business_name");
+
+(deletedTasks || []).forEach(task => {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const type = document.createElement("p");
+  type.textContent = "TASK";
+
+  const title = document.createElement("h3");
+  title.textContent = task.task_title;
+
+  const client = (allClients || []).find(
+    item => item.id === task.client_id
+  );
+
+  const clientName = document.createElement("p");
+  clientName.textContent = "Client: " +
+    (client ? client.business_name : "Client unavailable");
+
+  const deletedDate = document.createElement("p");
+  deletedDate.textContent = "Deleted: " + (task.deleted_at || "Unknown");
+
+  const restoreButton = document.createElement("button");
+restoreButton.type = "button";
+restoreButton.textContent = "Restore";
+
+restoreButton.addEventListener("click", async () => {
+  restoreButton.disabled = true;
+
+  await restoreTrashRecord(
+    "client_tasks",
+    task.id,
+    "task",
+    loadClientTasks
+  );
+
+  restoreButton.disabled = false;
+});
+
+const deleteButton = document.createElement("button");
+deleteButton.type = "button";
+deleteButton.textContent = "Permanent Delete";
+
+deleteButton.addEventListener("click", async () => {
+  deleteButton.disabled = true;
+
+  await permanentlyDeleteTrashRecord(
+    "client_tasks",
+    task.id,
+    "task"
+  );
+
+  deleteButton.disabled = false;
+});
+
+  card.append(type, title, clientName, deletedDate, restoreButton, deleteButton);
+  container.appendChild(card);
+});
+   // Load deleted personal projects
+const { data: deletedProjects, error: projectTrashError } =
+  await supabaseClient
+    .from("personal_projects")
+    .select("*")
+    .eq("is_deleted", true)
+    .order("deleted_at", { ascending: false });
+
+if (projectTrashError) {
+  const errorMessage = document.createElement("p");
+  errorMessage.textContent =
+    "Could not load deleted projects: " + projectTrashError.message;
+  container.appendChild(errorMessage);
+  return;
+}
+
+(deletedProjects || []).forEach(project => {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const type = document.createElement("p");
+  type.textContent = "PERSONAL PROJECT";
+
+  const title = document.createElement("h3");
+  title.textContent = project.project_name;
+
+  const deletedDate = document.createElement("p");
+  deletedDate.textContent =
+    "Deleted: " + (project.deleted_at || "Unknown");
+
+  const restoreButton = document.createElement("button");
+restoreButton.type = "button";
+restoreButton.textContent = "Restore";
+
+restoreButton.addEventListener("click", async () => {
+  restoreButton.disabled = true;
+
+  await restoreTrashRecord(
+    "personal_projects",
+    project.id,
+    "project",
+    loadPersonalProjects
+  );
+
+  restoreButton.disabled = false;
+});
+
+const deleteButton = document.createElement("button");
+deleteButton.type = "button";
+deleteButton.textContent = "Permanent Delete";
+
+deleteButton.addEventListener("click", async () => {
+  deleteButton.disabled = true;
+
+  await permanentlyDeleteTrashRecord(
+    "personal_projects",
+    project.id,
+    "project"
+  );
+
+  deleteButton.disabled = false;
+});
+
+  card.append(
+    type,
+    title,
+    deletedDate,
+    restoreButton,
+    deleteButton
+  );
+
+  container.appendChild(card);
+});
+}
+
+// Sidebar navigation
+const navButtons = document.querySelectorAll(".nav-button");
+const sections = document.querySelectorAll(".page-section");
+
+navButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    const page = button.dataset.page;
+
+    navButtons.forEach(item => item.classList.remove("active"));
+    button.classList.add("active");
+
+    sections.forEach(section => {
+      section.classList.toggle("active", section.id === page);
+    });
+// Load logs when Activity Logs page opens
+// Load Trash when Trash page opens
+if (page === "trash") {
+  loadTrash();
+}
+if (page === "activity") {
+  loadActivityLogs();
+}
+    document.getElementById("pageTitle").textContent =
+      button.textContent.trim();
+
+    document.getElementById("sidebar").classList.remove("open");
+  });
+});
+
+// Mobile menu
+document.getElementById("menuButton").addEventListener("click", () => {
+  document.getElementById("sidebar").classList.toggle("open");
+});
+
+// Secure logout
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  const button = document.getElementById("logoutButton");
+  button.disabled = true;
+  button.textContent = "Signing out...";
+
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    document.getElementById("pageMessage").textContent = error.message;
+    button.disabled = false;
+    button.textContent = "↪ Logout";
+    return;
+  }
+
+  window.location.replace("./login.html");
+});
+
+// Start
+verifyOwner();
+  // CLIENT FINDER - SUPABASE
+
+const clientLeadForm = document.getElementById("clientLeadForm");
+
+async function loadSavedClients() {
+  const container = document.getElementById("savedClients");
+
+  const { data, error } = await supabaseClient
+    .from("client_leads")
+.select("*")
+.eq("is_deleted", false)
+.order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Could not load clients: " + error.message;
+    return;
+  }
+
+  container.innerHTML = "";
+const selectedSource = document.getElementById("sourceFilter").value;
+
+const filteredData = selectedSource === "all"
+  ? data
+  : data.filter(client => client.opportunity_source === selectedSource);
+  if (!filteredData || filteredData.length === 0) {    container.textContent = "No saved clients yet.";
+    return;
+  }
+
+  filteredData.forEach(client => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const name = document.createElement("h3");
+    name.textContent = client.business_name;
+
+    const website = document.createElement("p");
+    website.textContent = client.website_url || "No website";
+
+     const platform = document.createElement("p");
+platform.textContent = "Platform: " + (client.platform || "N/A");
+
+const source = document.createElement("p");
+source.textContent = "Source: " + (client.opportunity_source || "N/A");
+
+const opportunityLink = document.createElement("p");
+opportunityLink.textContent = "Opportunity Link: " + (client.opportunity_link || "N/A");
+
+const description = document.createElement("p");
+description.textContent = "Description: " + (client.opportunity_description || "N/A");
+
+const status = document.createElement("p");
+status.textContent = "Status: " + (client.status || "N/A");
+
+const trashButton = document.createElement("button");
+trashButton.type = "button";
+trashButton.textContent = "Move to Trash";
+
+trashButton.addEventListener("click", async () => {
+  if (!confirm("Move this client to Trash?")) return;
+
+  trashButton.disabled = true;
+
+  const { error } = await supabaseClient
+    .from("client_leads")
+    .update({
+      is_deleted: true,
+      deleted_at: new Date().toISOString()
+    })
+    .eq("id", client.id);
+
+  if (error) {
+    alert("Could not move client: " + error.message);
+    trashButton.disabled = false;
+    return;
+  }
+
+  await loadSavedClients();
+  await loadTrash();
+});
+
+card.append(
+  name,
+  website,
+  platform,
+  source,
+  opportunityLink,
+  description,
+  status,
+  trashButton
+);
+    container.appendChild(card);
+  });
+}
+document.getElementById("sourceFilter").addEventListener("change", loadSavedClients);
+clientLeadForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const button = document.getElementById("saveClientBtn");
+  const message = document.getElementById("clientFormMessage");
+
+  button.disabled = true;
+  message.textContent = "Saving client...";
+
+  const clientData = {
+    business_name: document.getElementById("businessName").value.trim(),
+    website_url: document.getElementById("websiteUrl").value.trim() || null,
+    platform: document.getElementById("platform").value.trim() || null,
+     opportunity_source: document.getElementById("opportunitySource").value.trim() || null,
+
+opportunity_link: document.getElementById("opportunityLink").value.trim() || null,
+
+opportunity_description: document.getElementById("opportunityDescription").value.trim() || null,
+    contact_details: {
+      notes: document.getElementById("contactDetails").value.trim()
+    },
+    identified_problem: document.getElementById("identifiedProblem").value.trim() || null,
+    proposed_solution: document.getElementById("proposedSolution").value.trim() || null
+  };
+
+  const { error } = await supabaseClient
+    .from("client_leads")
+    .insert([clientData]);
+
+  button.disabled = false;
+
+  if (error) {
+    message.textContent = "Error: " + error.message;
+    return;
+  }
+
+  message.textContent = "Client saved successfully!";
+
+// Save activity log
+await saveActivityLog(
+  "client_added",
+  "New client added: " + clientData.business_name
+);
+
+clientLeadForm.reset();
+
+await loadSavedClients();
+});
+
+// CLIENT WORK - LOAD CLIENTS AND TASKS
+
+async function loadClientTasks() {
+  const clientSelect = document.getElementById("taskClientId");
+  const taskList = document.getElementById("clientTaskList");
+
+  const { data: clients, error: clientError } = await supabaseClient
+    .from("client_leads")
+    .select("id, business_name, is_deleted");
+
+  if (clientError) {
+    clientSelect.innerHTML = '<option value="">Could not load clients</option>';
+    taskList.textContent = "Could not load clients: " + clientError.message;
+    return;
+  }
+
+  const activeClients = (clients || []).filter(
+    client => !client.is_deleted
+  );
+
+  clientSelect.innerHTML = '<option value="">Select a client</option>';
+
+  activeClients.forEach(client => {
+    const option = document.createElement("option");
+    option.value = client.id;
+    option.textContent = client.business_name;
+    clientSelect.appendChild(option);
+  });
+
+    const { data: tasks, error: taskError } = await supabaseClient
+    .from("client_tasks")
+    .select("*")
+    .eq("is_deleted", false)
+    .order("created_at", { ascending: false });
+
+  if (taskError) {
+    taskList.textContent = "Could not load tasks: " + taskError.message;
+    return;
+  }
+
+  taskList.innerHTML = "";
+
+  if (!tasks || tasks.length === 0) {
+    taskList.textContent = "No tasks created yet.";
+    return;
+  }
+
+  tasks.forEach(task => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.marginTop = "12px";
+
+    const title = document.createElement("h3");
+    title.textContent = task.task_title;
+    title.style.color = "var(--lagoon)";
+
+    const client = (clients || []).find(
+      item => item.id === task.client_id
+    );
+
+    const clientName = document.createElement("p");
+    clientName.textContent = "Client: " +
+      (client ? client.business_name : "Client unavailable");
+
+    const description = document.createElement("p");
+    description.textContent = task.description || "No description";
+
+    const priority = document.createElement("p");
+    priority.textContent = "Priority: " + task.priority;
+
+    const deadline = document.createElement("p");
+    deadline.textContent = "Deadline: " + (task.due_date || "Not set");
+
+    const statusLabel = document.createElement("label");
+    statusLabel.textContent = "Task Status";
+
+    const statusSelect = document.createElement("select");
+    statusSelect.style.width = "100%";
+    statusSelect.style.background = "#091F2B";
+    statusSelect.style.color = "var(--text)";
+    statusSelect.style.border = "1px solid var(--border)";
+    statusSelect.style.borderRadius = "10px";
+    statusSelect.style.padding = "12px";
+
+    [
+      ["pending", "Pending"],
+      ["in_progress", "In Progress"],
+      ["completed", "Completed"]
+    ].forEach(([value, label]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      statusSelect.appendChild(option);
+    });
+
+    statusSelect.value = task.status;
+
+    statusSelect.addEventListener("change", async () => {
+      statusSelect.disabled = true;
+
+      const { error } = await supabaseClient
+        .from("client_tasks")
+        .update({
+          status: statusSelect.value,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", task.id);
+
+      if (error) {
+        alert("Could not update task: " + error.message);
+        statusSelect.value = task.status;
+      } else {
+        task.status = statusSelect.value;
+      }
+
+      statusSelect.disabled = false;
+    });
+const trashButton = document.createElement("button");
+trashButton.type = "button";
+trashButton.textContent = "Move to Trash";
+
+trashButton.addEventListener("click", async () => {
+  if (!confirm("Move this task to Trash?")) return;
+
+  trashButton.disabled = true;
+
+  const { error } = await supabaseClient
+    .from("client_tasks")
+    .update({
+      is_deleted: true,
+      deleted_at: new Date().toISOString()
+    })
+    .eq("id", task.id)
+    .eq("is_deleted", false);
+
+  if (error) {
+    alert("Could not move task to Trash: " + error.message);
+    trashButton.disabled = false;
+    return;
+  }
+
+  await loadClientTasks();
+  await loadTrash();
+});
+    card.append(
+      title,
+      clientName,
+      description,
+      priority,
+      deadline,
+      statusLabel,
+      statusSelect,
+      trashButton
+    );
+
+    taskList.appendChild(card);
+  });
+}
+
+// SAVE NEW CLIENT TASK
+
+document.getElementById("clientTaskForm")
+  .addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const button = document.getElementById("saveTaskBtn");
+    const message = document.getElementById("taskFormMessage");
+
+    button.disabled = true;
+    message.textContent = "Saving task...";
+
+    const taskData = {
+      client_id: document.getElementById("taskClientId").value,
+      task_title: document.getElementById("taskTitle").value.trim(),
+      description:
+        document.getElementById("taskDescription").value.trim() || null,
+      priority: document.getElementById("taskPriority").value,
+      due_date: document.getElementById("taskDueDate").value || null
+    };
+
+    const { error } = await supabaseClient
+      .from("client_tasks")
+      .insert([taskData]);
+
+    button.disabled = false;
+
+    if (error) {
+      message.textContent = "Error: " + error.message;
+      return;
+    }
+
+    message.textContent = "Task saved successfully!";
+
+// Save activity log
+await saveActivityLog(
+  "task_created",
+  "New task created: " + taskData.task_title
+);
+
+document.getElementById("clientTaskForm").reset();
+document.getElementById("taskPriority").value = "medium";
+
+await loadClientTasks();
+  });
+
+// PERSONAL PROJECTS - SAVE, LOAD, EDIT AND DELETE
+
+const personalProjectForm =
+  document.getElementById("personalProjectForm");
+
+let editingProjectId = null;
+
+async function loadPersonalProjects() {
+  const container =
+    document.getElementById("personalProjectList");
+
+  const { data, error } = await supabaseClient
+    .from("personal_projects")
+.select("*")
+.eq("is_deleted", false)
+.order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Could not load projects: " + error.message;
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    container.textContent = "No personal projects yet.";
+    return;
+  }
+
+  data.forEach(project => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.marginTop = "12px";
+
+    const title = document.createElement("h3");
+    title.textContent = project.project_name;
+
+    const type = document.createElement("p");
+    type.textContent = "Type: " + (project.project_type || "Not set");
+
+    const description = document.createElement("p");
+    description.textContent = project.description || "No description";
+
+    const status = document.createElement("p");
+    status.textContent =
+      "Status: " + project.status.replaceAll("_", " ");
+
+    card.append(title, type, description, status);
+
+    if (project.repository_url) {
+      const repo = document.createElement("a");
+      repo.href = project.repository_url;
+      repo.textContent = "GitHub Repository";
+      repo.target = "_blank";
+      repo.rel = "noopener noreferrer";
+      card.appendChild(repo);
+    }
+
+    if (project.live_url) {
+      const live = document.createElement("a");
+      live.href = project.live_url;
+      live.textContent = "Live Website";
+      live.target = "_blank";
+      live.rel = "noopener noreferrer";
+      live.style.marginLeft = "12px";
+      card.appendChild(live);
+    }
+
+    const actions = document.createElement("div");
+    actions.style.marginTop = "14px";
+    actions.style.display = "flex";
+    actions.style.gap = "10px";
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Edit";
+
+    editButton.addEventListener("click", () => {
+      editingProjectId = project.id;
+
+      document.getElementById("projectName").value =
+        project.project_name || "";
+
+      document.getElementById("projectType").value =
+        project.project_type || "";
+
+      document.getElementById("projectDescription").value =
+        project.description || "";
+
+      document.getElementById("projectRepository").value =
+        project.repository_url || "";
+
+      document.getElementById("projectLiveUrl").value =
+        project.live_url || "";
+
+      document.getElementById("projectStatus").value =
+        project.status || "in_progress";
+
+      document.getElementById("saveProjectBtn").textContent =
+        "Update Project";
+
+      document.getElementById("projectFormMessage").textContent =
+        "Editing: " + project.project_name;
+
+      personalProjectForm.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Move to Trash";
+
+    deleteButton.addEventListener("click", async () => {
+  const confirmed = confirm(
+    "Move '" + project.project_name + "' to Trash?"
+  );
+
+  if (!confirmed) return;
+
+  deleteButton.disabled = true;
+  deleteButton.textContent = "Moving...";
+
+  const { error } = await supabaseClient
+    .from("personal_projects")
+    .update({
+      is_deleted: true,
+      deleted_at: new Date().toISOString()
+    })
+    .eq("id", project.id);
+
+  if (error) {
+    alert("Move to Trash failed: " + error.message);
+    deleteButton.disabled = false;
+    deleteButton.textContent = "Move to Trash";
+    return;
+  }
+
+  if (editingProjectId === project.id) {
+    resetProjectForm();
+  }
+
+  await saveActivityLog(
+    "project_moved_to_trash",
+    "Project moved to Trash: " + project.project_name
+  );
+
+  await loadPersonalProjects();
+});
+
+    actions.append(editButton, deleteButton);
+    card.appendChild(actions);
+    container.appendChild(card);
+  });
+}
+
+function resetProjectForm() {
+  editingProjectId = null;
+  personalProjectForm.reset();
+
+  document.getElementById("projectStatus").value = "in_progress";
+  document.getElementById("saveProjectBtn").textContent = "Save Project";
+  document.getElementById("projectFormMessage").textContent = "";
+}
+
+personalProjectForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = document.getElementById("saveProjectBtn");
+  const message = document.getElementById("projectFormMessage");
+
+  button.disabled = true;
+  message.textContent = editingProjectId
+    ? "Updating project..."
+    : "Saving project...";
+
+  const projectData = {
+    project_name: document.getElementById("projectName").value.trim(),
+    project_type: document.getElementById("projectType").value.trim() || null,
+    description: document.getElementById("projectDescription").value.trim() || null,
+    repository_url: document.getElementById("projectRepository").value.trim() || null,
+    live_url: document.getElementById("projectLiveUrl").value.trim() || null,
+    status: document.getElementById("projectStatus").value
+  };
+
+  let result;
+
+  if (editingProjectId) {
+    result = await supabaseClient
+      .from("personal_projects")
+      .update(projectData)
+      .eq("id", editingProjectId);
+  } else {
+    result = await supabaseClient
+      .from("personal_projects")
+      .insert([projectData]);
+  }
+
+  button.disabled = false;
+
+  if (result.error) {
+    message.textContent =
+      (editingProjectId ? "Update failed: " : "Save failed: ") +
+      result.error.message;
+    return;
+  }
+
+  message.textContent = editingProjectId
+  ? "Project updated successfully!"
+  : "Project saved successfully!";
+
+// Save activity log
+await saveActivityLog(
+  editingProjectId ? "project_updated" : "project_added",
+  (editingProjectId ? "Project updated: " : "New project added: ") +
+  projectData.project_name
+);
+
+resetProjectForm();
+await loadPersonalProjects();
+});
+
+supabaseClient.auth.getUser().then(({ data, error }) => {
+  if (!error && data.user && data.user.id === OWNER_ID) {
+    loadPersonalProjects();
+  }
+});
+
+</script>
+
+</body>
+</html>
