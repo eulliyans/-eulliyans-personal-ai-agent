@@ -1992,33 +1992,7 @@ async function loadClientTasks() {
 
       statusSelect.disabled = false;
     });
-const trashButton = document.createElement("button");
-trashButton.type = "button";
-trashButton.textContent = "Move to Trash";
 
-trashButton.addEventListener("click", async () => {
-  if (!confirm("Move this task to Trash?")) return;
-
-  trashButton.disabled = true;
-
-  const { error } = await supabaseClient
-    .from("client_tasks")
-    .update({
-      is_deleted: true,
-      deleted_at: new Date().toISOString()
-    })
-    .eq("id", task.id)
-    .eq("is_deleted", false);
-
-  if (error) {
-    alert("Could not move task to Trash: " + error.message);
-    trashButton.disabled = false;
-    return;
-  }
-
-  await loadClientTasks();
-  await loadTrash();
-});
     card.append(
       title,
       clientName,
