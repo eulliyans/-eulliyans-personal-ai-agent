@@ -1305,7 +1305,6 @@ async function verifyOwner() {
 
 await loadOverview();
 await loadSavedClients();
-await loadTrash();
 await loadClientTasks();
 await loadApprovalRequests();
   return true;
@@ -1477,234 +1476,6 @@ async function permanentlyDeleteTrashRecord(table, id, label) {
 
   await loadTrash();
 }
-// Load deleted clients
-
-// Load deleted clients
-async function loadTrash() {
-  const container = document.getElementById("trashClients");
-
-  const { data, error } = await supabaseClient
-    .from("client_leads")
-    .select("*")
-    .eq("is_deleted", true)
-    .order("deleted_at", { ascending: false });
-
-  if (error) {
-    container.textContent = "Could not load trash: " + error.message;
-    return;
-  }
-
- container.innerHTML = "";
-
- if (!data || data.length === 0) {
-   container.innerHTML = "";
- }
-
-data.forEach(client => {
-  const card = document.createElement("div");
-  card.className = "card";
-
-  const name = document.createElement("h3");
-  name.textContent = client.business_name;
-
-  const deletedDate = document.createElement("p");
-  deletedDate.textContent =
-    "Deleted: " + (client.deleted_at || "Unknown");
-
-  // Restore button
-const restoreButton = document.createElement("button");
-restoreButton.type = "button";
-restoreButton.textContent = "Restore";
-
-restoreButton.addEventListener("click", async () => {
-  restoreButton.disabled = true;
-
-  await restoreTrashRecord(
-    "client_leads",
-    client.id,
-    "client",
-    loadSavedClients
-  );
-
-  restoreButton.disabled = false;
-});
-
-// Permanent Delete button
-const deleteButton = document.createElement("button");
-deleteButton.type = "button";
-deleteButton.textContent = "Permanent Delete";
-
-deleteButton.addEventListener("click", async () => {
-  deleteButton.disabled = true;
-
-  await permanentlyDeleteTrashRecord(
-    "client_leads",
-    client.id,
-    "client"
-  );
-
-  deleteButton.disabled = false;
-});
-   
-    card.append(
-      name,
-      deletedDate,
-      restoreButton,
-      deleteButton
-    );
-
-    container.appendChild(card);
-  });
-   // Load deleted tasks in the same Trash
-const { data: deletedTasks, error: taskTrashError } = await supabaseClient
-  .from("client_tasks")
-  .select("*")
-  .eq("is_deleted", true)
-  .order("deleted_at", { ascending: false });
-
-if (taskTrashError) {
-  const errorMessage = document.createElement("p");
-  errorMessage.textContent = "Could not load deleted tasks: " + taskTrashError.message;
-  container.appendChild(errorMessage);
-  return;
-}
-
-const { data: allClients } = await supabaseClient
-  .from("client_leads")
-  .select("id, business_name");
-
-(deletedTasks || []).forEach(task => {
-  const card = document.createElement("div");
-  card.className = "card";
-
-  const type = document.createElement("p");
-  type.textContent = "TASK";
-
-  const title = document.createElement("h3");
-  title.textContent = task.task_title;
-
-  const client = (allClients || []).find(
-    item => item.id === task.client_id
-  );
-
-  const clientName = document.createElement("p");
-  clientName.textContent = "Client: " +
-    (client ? client.business_name : "Client unavailable");
-
-  const deletedDate = document.createElement("p");
-  deletedDate.textContent = "Deleted: " + (task.deleted_at || "Unknown");
-
-  const restoreButton = document.createElement("button");
-restoreButton.type = "button";
-restoreButton.textContent = "Restore";
-
-restoreButton.addEventListener("click", async () => {
-  restoreButton.disabled = true;
-
-  await restoreTrashRecord(
-    "client_tasks",
-    task.id,
-    "task",
-    loadClientTasks
-  );
-
-  restoreButton.disabled = false;
-});
-
-const deleteButton = document.createElement("button");
-deleteButton.type = "button";
-deleteButton.textContent = "Permanent Delete";
-
-deleteButton.addEventListener("click", async () => {
-  deleteButton.disabled = true;
-
-  await permanentlyDeleteTrashRecord(
-    "client_tasks",
-    task.id,
-    "task"
-  );
-
-  deleteButton.disabled = false;
-});
-
-  card.append(type, title, clientName, deletedDate, restoreButton, deleteButton);
-  container.appendChild(card);
-});
-   // Load deleted personal projects
-const { data: deletedProjects, error: projectTrashError } =
-  await supabaseClient
-    .from("personal_projects")
-    .select("*")
-    .eq("is_deleted", true)
-    .order("deleted_at", { ascending: false });
-
-if (projectTrashError) {
-  const errorMessage = document.createElement("p");
-  errorMessage.textContent =
-    "Could not load deleted projects: " + projectTrashError.message;
-  container.appendChild(errorMessage);
-  return;
-}
-
-(deletedProjects || []).forEach(project => {
-  const card = document.createElement("div");
-  card.className = "card";
-
-  const type = document.createElement("p");
-  type.textContent = "PERSONAL PROJECT";
-
-  const title = document.createElement("h3");
-  title.textContent = project.project_name;
-
-  const deletedDate = document.createElement("p");
-  deletedDate.textContent =
-    "Deleted: " + (project.deleted_at || "Unknown");
-
-  const restoreButton = document.createElement("button");
-restoreButton.type = "button";
-restoreButton.textContent = "Restore";
-
-restoreButton.addEventListener("click", async () => {
-  restoreButton.disabled = true;
-
-  await restoreTrashRecord(
-    "personal_projects",
-    project.id,
-    "project",
-    loadPersonalProjects
-  );
-
-  restoreButton.disabled = false;
-});
-
-const deleteButton = document.createElement("button");
-deleteButton.type = "button";
-deleteButton.textContent = "Permanent Delete";
-
-deleteButton.addEventListener("click", async () => {
-  deleteButton.disabled = true;
-
-  await permanentlyDeleteTrashRecord(
-    "personal_projects",
-    project.id,
-    "project"
-  );
-
-  deleteButton.disabled = false;
-});
-
-  card.append(
-    type,
-    title,
-    deletedDate,
-    restoreButton,
-    deleteButton
-  );
-
-  container.appendChild(card);
-});
-}
-
 // Sidebar navigation
 const navButtons = document.querySelectorAll(".nav-button");
 const sections = document.querySelectorAll(".page-section");
@@ -2000,8 +1771,7 @@ async function loadClientTasks() {
       priority,
       deadline,
       statusLabel,
-      statusSelect,
-      trashButton
+      statusSelect
     );
 
     taskList.appendChild(card);
@@ -2165,15 +1935,6 @@ async function loadPersonalProjects() {
       });
     });
 
-    const deleteButton = document.createElement("button");
-    deleteButton.type = "button";
-    deleteButton.textContent = "Move to Trash";
-
-    deleteButton.addEventListener("click", async () => {
-  const confirmed = confirm(
-    "Move '" + project.project_name + "' to Trash?"
-  );
-
   if (!confirmed) return;
 
   deleteButton.disabled = true;
@@ -2206,7 +1967,7 @@ async function loadPersonalProjects() {
   await loadPersonalProjects();
 });
 
-    actions.append(editButton, deleteButton);
+    actions.append(editButton);
     card.appendChild(actions);
     container.appendChild(card);
   });
