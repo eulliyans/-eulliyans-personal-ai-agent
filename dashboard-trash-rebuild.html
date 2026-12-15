@@ -1888,38 +1888,6 @@ async function loadPersonalProjects() {
       });
     });
 
-  if (!confirmed) return;
-
-  deleteButton.disabled = true;
-  deleteButton.textContent = "Moving...";
-
-  const { error } = await supabaseClient
-    .from("personal_projects")
-    .update({
-      is_deleted: true,
-      deleted_at: new Date().toISOString()
-    })
-    .eq("id", project.id);
-
-  if (error) {
-    alert("Move to Trash failed: " + error.message);
-    deleteButton.disabled = false;
-    deleteButton.textContent = "Move to Trash";
-    return;
-  }
-
-  if (editingProjectId === project.id) {
-    resetProjectForm();
-  }
-
-  await saveActivityLog(
-    "project_moved_to_trash",
-    "Project moved to Trash: " + project.project_name
-  );
-
-  await loadPersonalProjects();
-});
-
     actions.append(editButton);
     card.appendChild(actions);
     container.appendChild(card);
