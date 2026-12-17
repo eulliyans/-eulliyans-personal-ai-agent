@@ -1393,6 +1393,149 @@ async function loadOverview() {
       error ? "—" : count;
   }
 }
+   
+// SHARED TRASH SYSTEM
+
+const trashTables = {
+  client_leads: "Client Finder",
+  client_tasks: "Client Work",
+  approval_requests: "Approval Queue",
+  personal_projects: "Personal Projects"
+};
+
+async function refreshTrashSource(table) {
+  if (table === "client_leads") await loadSavedClients();
+  if (table === "client_tasks") await loadClientTasks();
+  if (table === "approval_requests") await loadApprovalRequests();
+  if (table === "personal_projects") await loadPersonalProjects();
+}
+
+async function moveToTrash(table, id) {
+  if (!confirm("Move this record to Trash?")) return;
+
+  const { error } = await supabaseClient
+    .from(table)
+    .update({
+      is_deleted: true,
+      deleted_at: new Date().toISOString()
+    })
+    .eq("id", id);
+
+  if (error) {
+    alert("Move to Trash failed: " + error.message);
+    return;
+  }
+
+  await refreshTrashSource(table);
+  await loadTrash();
+}
+
+async function restoreFromTrash(table, id) {
+  const { error } = await supabaseClient
+    .from(table)
+    .update({
+      is_deleted: false,
+      deleted_at: null
+    })
+    .eq("id", id);
+
+  if (error) {
+    alert("Restore failed: " + error.message);
+    return;
+  }
+
+  await refreshTrashSource(table);
+  await loadTrash();
+}
+
+async function permanentlyDelete(table, id) {
+  if (!confirm("Permanently delete this record? This cannot be undone.")) {
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from(table)
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Permanent delete failed: " + error.message);
+    return;
+  }
+
+  await loadTrash();
+}
+
+async function loadTrash() {
+  const container = document.getElementById("trashList");
+  container.textContent = "Loading Trash...";
+
+  const results = await Promise.all(
+    Object.keys(trashTables).map(table =>
+      supabaseClient
+        .from(table)
+        .select("*")
+        .eq("is_deleted", true)
+        .order("deleted_at", { ascending: false })
+    )
+  );
+
+  const failed = results.find(result => result.error);
+
+  if (failed) {
+    container.textContent = "Could not load Trash: " + failed.error.message;
+    return;
+  }
+
+  container.innerHTML = "";
+
+  results.forEach((result, index) => {
+    const table = Object.keys(trashTables)[index];
+
+    result.data.forEach(record => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const title = document.createElement("h3");
+      title.textContent =
+        record.business_name ||
+        record.task_title ||
+        record.requested_action ||
+        record.project_name ||
+        "Untitled record";
+
+      const source = document.createElement("p");
+      source.textContent = "From: " + trashTables[table];
+
+      const date = document.createElement("small");
+      date.textContent = "Deleted: " +
+        new Date(record.deleted_at).toLocaleString();
+
+      const restore = document.createElement("button");
+      restore.textContent = "Restore";
+      restore.type = "button";
+      restore.addEventListener("click", () =>
+        restoreFromTrash(table, record.id)
+      );
+
+      const remove = document.createElement("button");
+      remove.textContent = "Permanent Delete";
+      remove.type = "button";
+      remove.style.marginLeft = "8px";
+      remove.addEventListener("click", () =>
+        permanentlyDelete(table, record.id)
+      );
+
+      card.append(title, source, date, restore, remove);
+      container.appendChild(card);
+    });
+  });
+
+  if (!container.children.length) {
+    container.textContent = "Trash is empty.";
+  }
+}
+
    // Load Owner Approval Requests
 async function loadApprovalRequests() {
   const container = document.getElementById("approvalRequestList");
