@@ -906,13 +906,16 @@ document.getElementById("businessSearchForm")
   </div>
 </section>
      <!-- TRASH / RECYCLE BIN -->
+<!-- TRASH / RECYCLE BIN -->
 <section class="page-section" id="trash">
   <div class="card">
-    <h2>Trash / Recycle Bin</h2>
-    <p>Removed clients are kept here until restored or permanently deleted.</p>
-
-    <div id="trashClients">
-      <p class="empty">Loading trash...</p>
+    <h2>🗑 Trash / Recycle Bin</h2>
+    <p class="empty">
+      Deleted records from your workspace will appear here.
+      You can restore them or permanently delete them.
+    </p>
+    <div id="trashList">
+      <p class="empty">Trash is empty.</p>
     </div>
   </div>
 </section>
@@ -1398,49 +1401,75 @@ async function loadOverview() {
    // Load Owner Approval Requests
 async function loadApprovalRequests() {
   const container = document.getElementById("approvalRequestList");
-
   const { data, error } = await supabaseClient
     .from("approval_requests")
     .select("*")
     .eq("status", "pending")
+    .eq("is_deleted", false)
     .order("created_at", { ascending: false });
-
   if (error) {
     container.textContent = "Could not load requests: " + error.message;
     return;
   }
-
   container.innerHTML = "";
-
   if (!data || data.length === 0) {
     container.textContent = "No pending approval requests.";
     return;
   }
-
   data.forEach(request => {
     const card = document.createElement("div");
     card.className = "card";
-
     const title = document.createElement("h3");
     title.textContent = request.requested_action;
-
     const description = document.createElement("p");
     description.textContent = request.description;
-
     const mode = document.createElement("p");
     mode.textContent = "Mode: " + request.mode;
-
     const date = document.createElement("small");
     date.textContent = new Date(request.created_at).toLocaleString();
-
-    card.append(title, description, mode, date);
+    const trashButton = document.createElement("button");
+    trashButton.type = "button";
+    trashButton.textContent = "Move to Trash";
+    trashButton.addEventListener("click", async () => {
+      trashButton.disabled = true;
+      await moveToTrash("approval_requests", request.id);
+      trashButton.disabled = false;
+    });
+    card.append(title, description, mode, date, trashButton);
     container.appendChild(card);
   });
 }
-   // COMMON TRASH RESTORE FUNCTION
-async function restoreTrashRecord(table, id, label, refresh) {
-  if (!confirm(`Restore this ${label}?`)) return;
 
+// SHARED TRASH SYSTEM
+const trashTables = {
+  client_leads: "Client Finder",
+  client_tasks: "Client Work",
+  approval_requests: "Approval Queue",
+  personal_projects: "Personal Projects"
+};
+async function refreshTrashSource(table) {
+  if (table === "client_leads") await loadSavedClients();
+  if (table === "client_tasks") await loadClientTasks();
+  if (table === "approval_requests") await loadApprovalRequests();
+  if (table === "personal_projects") await loadPersonalProjects();
+}
+async function moveToTrash(table, id) {
+  if (!confirm("Move this record to Trash?")) return;
+  const { error } = await supabaseClient
+    .from(table)
+    .update({
+      is_deleted: true,
+      deleted_at: new Date().toISOString()
+    })
+    .eq("id", id);
+  if (error) {
+    alert("Move to Trash failed: " + error.message);
+    return;
+  }
+  await refreshTrashSource(table);
+  await loadTrash();
+}
+async function restoreFromTrash(table, id) {
   const { error } = await supabaseClient
     .from(table)
     .update({
@@ -1449,264 +1478,87 @@ async function restoreTrashRecord(table, id, label, refresh) {
     })
     .eq("id", id)
     .eq("is_deleted", true);
-
   if (error) {
-    alert(`Restore failed: ${error.message}`);
+    alert("Restore failed: " + error.message);
     return;
   }
-
+  await refreshTrashSource(table);
   await loadTrash();
-
-  if (refresh) {
-    await refresh();
-  }
 }
-
-// COMMON PERMANENT DELETE FUNCTION
-async function permanentlyDeleteTrashRecord(table, id, label) {
-  if (!confirm(
-    `WARNING: Permanently delete this ${label}? This cannot be undone.`
-  )) return;
-
+async function permanentlyDelete(table, id) {
+  if (!confirm("Permanently delete this record? This cannot be undone.")) {
+    return;
+  }
   const { error } = await supabaseClient
     .from(table)
     .delete()
     .eq("id", id)
     .eq("is_deleted", true);
-
   if (error) {
-    alert(`Permanent delete failed: ${error.message}`);
+    alert("Permanent delete failed: " + error.message);
     return;
   }
-
   await loadTrash();
 }
-// Load deleted clients
-
-// Load deleted clients
 async function loadTrash() {
-  const container = document.getElementById("trashClients");
-
-  const { data, error } = await supabaseClient
-    .from("client_leads")
-    .select("*")
-    .eq("is_deleted", true)
-    .order("deleted_at", { ascending: false });
-
-  if (error) {
-    container.textContent = "Could not load trash: " + error.message;
+  const container = document.getElementById("trashList");
+  container.textContent = "Loading Trash...";
+  const tables = Object.keys(trashTables);
+  const results = await Promise.all(
+    tables.map(table =>
+      supabaseClient
+        .from(table)
+        .select("*")
+        .eq("is_deleted", true)
+        .order("deleted_at", { ascending: false })
+    )
+  );
+  const failed = results.find(result => result.error);
+  if (failed) {
+    container.textContent =
+      "Could not load Trash: " + failed.error.message;
     return;
   }
-
- container.innerHTML = "";
-
- if (!data || data.length === 0) {
-   container.innerHTML = "";
- }
-
-data.forEach(client => {
-  const card = document.createElement("div");
-  card.className = "card";
-
-  const name = document.createElement("h3");
-  name.textContent = client.business_name;
-
-  const deletedDate = document.createElement("p");
-  deletedDate.textContent =
-    "Deleted: " + (client.deleted_at || "Unknown");
-
-  // Restore button
-const restoreButton = document.createElement("button");
-restoreButton.type = "button";
-restoreButton.textContent = "Restore";
-
-restoreButton.addEventListener("click", async () => {
-  restoreButton.disabled = true;
-
-  await restoreTrashRecord(
-    "client_leads",
-    client.id,
-    "client",
-    loadSavedClients
-  );
-
-  restoreButton.disabled = false;
-});
-
-// Permanent Delete button
-const deleteButton = document.createElement("button");
-deleteButton.type = "button";
-deleteButton.textContent = "Permanent Delete";
-
-deleteButton.addEventListener("click", async () => {
-  deleteButton.disabled = true;
-
-  await permanentlyDeleteTrashRecord(
-    "client_leads",
-    client.id,
-    "client"
-  );
-
-  deleteButton.disabled = false;
-});
-   
-    card.append(
-      name,
-      deletedDate,
-      restoreButton,
-      deleteButton
-    );
-
-    container.appendChild(card);
+  container.innerHTML = "";
+  results.forEach((result, index) => {
+    const table = tables[index];
+    (result.data || []).forEach(record => {
+      const card = document.createElement("div");
+      card.className = "card";
+      const title = document.createElement("h3");
+      title.textContent =
+        record.business_name ||
+        record.task_title ||
+        record.requested_action ||
+        record.project_name ||
+        "Untitled record";
+      const source = document.createElement("p");
+      source.textContent = "From: " + trashTables[table];
+      const date = document.createElement("small");
+      date.textContent = "Deleted: " +
+        (record.deleted_at
+          ? new Date(record.deleted_at).toLocaleString()
+          : "Unknown");
+      const restore = document.createElement("button");
+      restore.type = "button";
+      restore.textContent = "Restore";
+      restore.addEventListener("click", () =>
+        restoreFromTrash(table, record.id)
+      );
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Permanent Delete";
+      remove.style.marginLeft = "8px";
+      remove.addEventListener("click", () =>
+        permanentlyDelete(table, record.id)
+      );
+      card.append(title, source, date, restore, remove);
+      container.appendChild(card);
+    });
   });
-   // Load deleted tasks in the same Trash
-const { data: deletedTasks, error: taskTrashError } = await supabaseClient
-  .from("client_tasks")
-  .select("*")
-  .eq("is_deleted", true)
-  .order("deleted_at", { ascending: false });
-
-if (taskTrashError) {
-  const errorMessage = document.createElement("p");
-  errorMessage.textContent = "Could not load deleted tasks: " + taskTrashError.message;
-  container.appendChild(errorMessage);
-  return;
-}
-
-const { data: allClients } = await supabaseClient
-  .from("client_leads")
-  .select("id, business_name");
-
-(deletedTasks || []).forEach(task => {
-  const card = document.createElement("div");
-  card.className = "card";
-
-  const type = document.createElement("p");
-  type.textContent = "TASK";
-
-  const title = document.createElement("h3");
-  title.textContent = task.task_title;
-
-  const client = (allClients || []).find(
-    item => item.id === task.client_id
-  );
-
-  const clientName = document.createElement("p");
-  clientName.textContent = "Client: " +
-    (client ? client.business_name : "Client unavailable");
-
-  const deletedDate = document.createElement("p");
-  deletedDate.textContent = "Deleted: " + (task.deleted_at || "Unknown");
-
-  const restoreButton = document.createElement("button");
-restoreButton.type = "button";
-restoreButton.textContent = "Restore";
-
-restoreButton.addEventListener("click", async () => {
-  restoreButton.disabled = true;
-
-  await restoreTrashRecord(
-    "client_tasks",
-    task.id,
-    "task",
-    loadClientTasks
-  );
-
-  restoreButton.disabled = false;
-});
-
-const deleteButton = document.createElement("button");
-deleteButton.type = "button";
-deleteButton.textContent = "Permanent Delete";
-
-deleteButton.addEventListener("click", async () => {
-  deleteButton.disabled = true;
-
-  await permanentlyDeleteTrashRecord(
-    "client_tasks",
-    task.id,
-    "task"
-  );
-
-  deleteButton.disabled = false;
-});
-
-  card.append(type, title, clientName, deletedDate, restoreButton, deleteButton);
-  container.appendChild(card);
-});
-   // Load deleted personal projects
-const { data: deletedProjects, error: projectTrashError } =
-  await supabaseClient
-    .from("personal_projects")
-    .select("*")
-    .eq("is_deleted", true)
-    .order("deleted_at", { ascending: false });
-
-if (projectTrashError) {
-  const errorMessage = document.createElement("p");
-  errorMessage.textContent =
-    "Could not load deleted projects: " + projectTrashError.message;
-  container.appendChild(errorMessage);
-  return;
-}
-
-(deletedProjects || []).forEach(project => {
-  const card = document.createElement("div");
-  card.className = "card";
-
-  const type = document.createElement("p");
-  type.textContent = "PERSONAL PROJECT";
-
-  const title = document.createElement("h3");
-  title.textContent = project.project_name;
-
-  const deletedDate = document.createElement("p");
-  deletedDate.textContent =
-    "Deleted: " + (project.deleted_at || "Unknown");
-
-  const restoreButton = document.createElement("button");
-restoreButton.type = "button";
-restoreButton.textContent = "Restore";
-
-restoreButton.addEventListener("click", async () => {
-  restoreButton.disabled = true;
-
-  await restoreTrashRecord(
-    "personal_projects",
-    project.id,
-    "project",
-    loadPersonalProjects
-  );
-
-  restoreButton.disabled = false;
-});
-
-const deleteButton = document.createElement("button");
-deleteButton.type = "button";
-deleteButton.textContent = "Permanent Delete";
-
-deleteButton.addEventListener("click", async () => {
-  deleteButton.disabled = true;
-
-  await permanentlyDeleteTrashRecord(
-    "personal_projects",
-    project.id,
-    "project"
-  );
-
-  deleteButton.disabled = false;
-});
-
-  card.append(
-    type,
-    title,
-    deletedDate,
-    restoreButton,
-    deleteButton
-  );
-
-  container.appendChild(card);
-});
+  if (!container.children.length) {
+    container.textContent = "Trash is empty.";
+  }
 }
 
 // Sidebar navigation
@@ -1767,144 +1619,153 @@ verifyOwner();
 
 const clientLeadForm = document.getElementById("clientLeadForm");
 
+let editingClientId = null;
 async function loadSavedClients() {
   const container = document.getElementById("savedClients");
-
   const { data, error } = await supabaseClient
     .from("client_leads")
-.select("*")
-.eq("is_deleted", false)
-.order("created_at", { ascending: false });
-
+    .select("*")
+    .eq("is_deleted", false)
+    .order("created_at", { ascending: false });
   if (error) {
     container.textContent = "Could not load clients: " + error.message;
     return;
   }
-
   container.innerHTML = "";
-const selectedSource = document.getElementById("sourceFilter").value;
-
-const filteredData = selectedSource === "all"
-  ? data
-  : data.filter(client => client.opportunity_source === selectedSource);
-  if (!filteredData || filteredData.length === 0) {    container.textContent = "No saved clients yet.";
+  const selectedSource = document.getElementById("sourceFilter").value;
+  const filteredData = selectedSource === "all"
+    ? data
+    : data.filter(client =>
+        client.opportunity_source === selectedSource
+      );
+  if (!filteredData || filteredData.length === 0) {
+    container.textContent = "No saved clients yet.";
     return;
   }
-
   filteredData.forEach(client => {
     const card = document.createElement("div");
     card.className = "card";
-
     const name = document.createElement("h3");
     name.textContent = client.business_name;
-
     const website = document.createElement("p");
     website.textContent = client.website_url || "No website";
-
-     const platform = document.createElement("p");
-platform.textContent = "Platform: " + (client.platform || "N/A");
-
-const source = document.createElement("p");
-source.textContent = "Source: " + (client.opportunity_source || "N/A");
-
-const opportunityLink = document.createElement("p");
-opportunityLink.textContent = "Opportunity Link: " + (client.opportunity_link || "N/A");
-
-const description = document.createElement("p");
-description.textContent = "Description: " + (client.opportunity_description || "N/A");
-
-const status = document.createElement("p");
-status.textContent = "Status: " + (client.status || "N/A");
-
-const trashButton = document.createElement("button");
-trashButton.type = "button";
-trashButton.textContent = "Move to Trash";
-
-trashButton.addEventListener("click", async () => {
-  if (!confirm("Move this client to Trash?")) return;
-
-  trashButton.disabled = true;
-
-  const { error } = await supabaseClient
-    .from("client_leads")
-    .update({
-      is_deleted: true,
-      deleted_at: new Date().toISOString()
-    })
-    .eq("id", client.id);
-
-  if (error) {
-    alert("Could not move client: " + error.message);
-    trashButton.disabled = false;
-    return;
-  }
-
-  await loadSavedClients();
-  await loadTrash();
-});
-
-card.append(
-  name,
-  website,
-  platform,
-  source,
-  opportunityLink,
-  description,
-  status,
-  trashButton
-);
+    const platform = document.createElement("p");
+    platform.textContent = "Platform: " + (client.platform || "N/A");
+    const source = document.createElement("p");
+    source.textContent = "Source: " + (client.opportunity_source || "N/A");
+    const opportunityLink = document.createElement("p");
+    opportunityLink.textContent =
+      "Opportunity Link: " + (client.opportunity_link || "N/A");
+    const description = document.createElement("p");
+    description.textContent =
+      "Description: " + (client.opportunity_description || "N/A");
+    const status = document.createElement("p");
+    status.textContent = "Status: " + (client.status || "N/A");
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Edit";
+    editButton.addEventListener("click", () => {
+      editingClientId = client.id;
+      document.getElementById("businessName").value =
+        client.business_name || "";
+      document.getElementById("websiteUrl").value =
+        client.website_url || "";
+      document.getElementById("platform").value =
+        client.platform || "";
+      document.getElementById("opportunitySource").value =
+        client.opportunity_source || "";
+      document.getElementById("opportunityLink").value =
+        client.opportunity_link || "";
+      document.getElementById("opportunityDescription").value =
+        client.opportunity_description || "";
+      document.getElementById("contactDetails").value =
+        client.contact_details?.notes || "";
+      document.getElementById("identifiedProblem").value =
+        client.identified_problem || "";
+      document.getElementById("proposedSolution").value =
+        client.proposed_solution || "";
+      document.getElementById("saveClientBtn").textContent =
+        "Update Client";
+      document.getElementById("clientFormMessage").textContent =
+        "Editing: " + client.business_name;
+      clientLeadForm.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    });
+    const trashButton = document.createElement("button");
+    trashButton.type = "button";
+    trashButton.textContent = "Move to Trash";
+    trashButton.addEventListener("click", () => {
+      moveToTrash("client_leads", client.id);
+    });
+    card.append(
+      name,
+      website,
+      platform,
+      source,
+      opportunityLink,
+      description,
+      status,
+      editButton,
+      trashButton
+    );
     container.appendChild(card);
   });
 }
+
 document.getElementById("sourceFilter").addEventListener("change", loadSavedClients);
 clientLeadForm.addEventListener("submit", async function(event) {
   event.preventDefault();
-
   const button = document.getElementById("saveClientBtn");
   const message = document.getElementById("clientFormMessage");
-
   button.disabled = true;
   message.textContent = "Saving client...";
-
   const clientData = {
     business_name: document.getElementById("businessName").value.trim(),
     website_url: document.getElementById("websiteUrl").value.trim() || null,
     platform: document.getElementById("platform").value.trim() || null,
-     opportunity_source: document.getElementById("opportunitySource").value.trim() || null,
-
-opportunity_link: document.getElementById("opportunityLink").value.trim() || null,
-
-opportunity_description: document.getElementById("opportunityDescription").value.trim() || null,
+    opportunity_source: document.getElementById("opportunitySource").value.trim() || null,
+    opportunity_link: document.getElementById("opportunityLink").value.trim() || null,
+    opportunity_description: document.getElementById("opportunityDescription").value.trim() || null,
     contact_details: {
       notes: document.getElementById("contactDetails").value.trim()
     },
     identified_problem: document.getElementById("identifiedProblem").value.trim() || null,
     proposed_solution: document.getElementById("proposedSolution").value.trim() || null
   };
-
-  const { error } = await supabaseClient
-    .from("client_leads")
-    .insert([clientData]);
-
+  let result;
+  if (editingClientId) {
+    result = await supabaseClient
+      .from("client_leads")
+      .update(clientData)
+      .eq("id", editingClientId);
+  } else {
+    result = await supabaseClient
+      .from("client_leads")
+      .insert([clientData]);
+  }
+  const { error } = result;
   button.disabled = false;
-
   if (error) {
     message.textContent = "Error: " + error.message;
     return;
   }
-
-  message.textContent = "Client saved successfully!";
-
-// Save activity log
-await saveActivityLog(
-  "client_added",
-  "New client added: " + clientData.business_name
-);
-
-clientLeadForm.reset();
-
-await loadSavedClients();
+  const wasEditing = Boolean(editingClientId);
+  message.textContent = wasEditing
+    ? "Client updated successfully!"
+    : "Client saved successfully!";
+  await saveActivityLog(
+    wasEditing ? "client_updated" : "client_added",
+    (wasEditing ? "Client updated: " : "New client added: ") +
+      clientData.business_name
+  );
+  clientLeadForm.reset();
+  editingClientId = null;
+  button.textContent = "Save Client";
+  await loadSavedClients();
 });
+
 
 // CLIENT WORK - LOAD CLIENTS AND TASKS
 
@@ -2026,30 +1887,9 @@ async function loadClientTasks() {
 const trashButton = document.createElement("button");
 trashButton.type = "button";
 trashButton.textContent = "Move to Trash";
-
-trashButton.addEventListener("click", async () => {
-  if (!confirm("Move this task to Trash?")) return;
-
-  trashButton.disabled = true;
-
-  const { error } = await supabaseClient
-    .from("client_tasks")
-    .update({
-      is_deleted: true,
-      deleted_at: new Date().toISOString()
-    })
-    .eq("id", task.id)
-    .eq("is_deleted", false);
-
-  if (error) {
-    alert("Could not move task to Trash: " + error.message);
-    trashButton.disabled = false;
-    return;
-  }
-
-  await loadClientTasks();
-  await loadTrash();
-});
+trashButton.addEventListener("click", () =>
+  moveToTrash("client_tasks", task.id)
+);
     card.append(
       title,
       clientName,
@@ -2061,6 +1901,18 @@ trashButton.addEventListener("click", async () => {
       trashButton
     );
 
+const editButton = document.createElement("button");
+editButton.textContent = "Edit";
+editButton.addEventListener("click", () => {
+  editingTaskId = task.id;
+  document.getElementById("taskClientId").value = task.client_id || "";
+  document.getElementById("taskTitle").value = task.task_title || "";
+  document.getElementById("taskDescription").value = task.description || "";
+  document.getElementById("taskPriority").value = task.priority || "medium";
+  document.getElementById("taskDueDate").value = task.due_date || "";
+  document.getElementById("saveTaskBtn").textContent = "Update Task";
+});
+card.appendChild(editButton);
     taskList.appendChild(card);
   });
 }
@@ -2068,6 +1920,7 @@ trashButton.addEventListener("click", async () => {
 
 // SAVE NEW CLIENT TASK
 
+let editingTaskId = null;
 document.getElementById("clientTaskForm")
   .addEventListener("submit", async function(event) {
 
@@ -2088,9 +1941,10 @@ document.getElementById("clientTaskForm")
       due_date: document.getElementById("taskDueDate").value || null
     };
 
-    const { error } = await supabaseClient
-      .from("client_tasks")
-      .insert([taskData]);
+const query = editingTaskId
+  ? supabaseClient.from("client_tasks").update(taskData).eq("id", editingTaskId)
+  : supabaseClient.from("client_tasks").insert([taskData]);
+const { error } = await query;
 
     button.disabled = false;
 
@@ -2103,12 +1957,15 @@ document.getElementById("clientTaskForm")
 
 // Save activity log
 await saveActivityLog(
-  "task_created",
-  "New task created: " + taskData.task_title
+  editingTaskId ? "task_updated" : "task_created",
+  (editingTaskId ? "Task updated: " : "New task created: ") +
+  taskData.task_title
 );
 
 document.getElementById("clientTaskForm").reset();
 document.getElementById("taskPriority").value = "medium";
+editingTaskId = null;
+button.textContent = "Save Task";
 
 await loadClientTasks();
   });
@@ -2228,41 +2085,11 @@ async function loadPersonalProjects() {
     deleteButton.type = "button";
     deleteButton.textContent = "Move to Trash";
 
-    deleteButton.addEventListener("click", async () => {
-  const confirmed = confirm(
-    "Move '" + project.project_name + "' to Trash?"
-  );
-
-  if (!confirmed) return;
-
-  deleteButton.disabled = true;
-  deleteButton.textContent = "Moving...";
-
-  const { error } = await supabaseClient
-    .from("personal_projects")
-    .update({
-      is_deleted: true,
-      deleted_at: new Date().toISOString()
-    })
-    .eq("id", project.id);
-
-  if (error) {
-    alert("Move to Trash failed: " + error.message);
-    deleteButton.disabled = false;
-    deleteButton.textContent = "Move to Trash";
-    return;
-  }
-
+deleteButton.addEventListener("click", async () => {
   if (editingProjectId === project.id) {
     resetProjectForm();
   }
-
-  await saveActivityLog(
-    "project_moved_to_trash",
-    "Project moved to Trash: " + project.project_name
-  );
-
-  await loadPersonalProjects();
+  await moveToTrash("personal_projects", project.id);
 });
 
     actions.append(editButton, deleteButton);
