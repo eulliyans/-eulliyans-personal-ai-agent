@@ -1544,6 +1544,7 @@ async function loadApprovalRequests() {
     .from("approval_requests")
     .select("*")
     .eq("status", "pending")
+     .eq("is_deleted", false)
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -1561,7 +1562,13 @@ async function loadApprovalRequests() {
   data.forEach(request => {
     const card = document.createElement("div");
     card.className = "card";
+const trashButton = document.createElement("button");
+trashButton.type = "button";
+trashButton.textContent = "Move to Trash";
 
+trashButton.addEventListener("click", () => {
+  moveToTrash("approval_requests", request.id);
+});
     const title = document.createElement("h3");
     title.textContent = request.requested_action;
 
@@ -1574,7 +1581,7 @@ async function loadApprovalRequests() {
     const date = document.createElement("small");
     date.textContent = new Date(request.created_at).toLocaleString();
 
-    card.append(title, description, mode, date);
+    card.append(title, description, mode, date, trashButton);
     container.appendChild(card);
   });
 }
@@ -1596,6 +1603,10 @@ navButtons.forEach(button => {
 // Load logs when Activity Logs page
 if (page === "activity") {
   loadActivityLogs();
+}
+     // Load Trash page
+if (page === "trash") {
+  loadTrash();
 }
     document.getElementById("pageTitle").textContent =
       button.textContent.trim();
@@ -1632,7 +1643,7 @@ verifyOwner();
   // CLIENT FINDER - SUPABASE
 
 const clientLeadForm = document.getElementById("clientLeadForm");
-
+let editingClientId = null;
 async function loadSavedClients() {
   const container = document.getElementById("savedClients");
 
@@ -1681,7 +1692,13 @@ description.textContent = "Description: " + (client.opportunity_description || "
 
 const status = document.createElement("p");
 status.textContent = "Status: " + (client.status || "N/A");
+const trashButton = document.createElement("button");
+trashButton.type = "button";
+trashButton.textContent = "Move to Trash";
 
+trashButton.addEventListener("click", () => {
+  moveToTrash("client_leads", client.id);
+});
 card.append(
   name,
   website,
@@ -1689,7 +1706,8 @@ card.append(
   source,
   opportunityLink,
   description,
-  status
+  status,
+  trashButton
 );
 
 container.appendChild(card);
@@ -1862,7 +1880,13 @@ async function loadClientTasks() {
 
       statusSelect.disabled = false;
     });
+const trashButton = document.createElement("button");
+trashButton.type = "button";
+trashButton.textContent = "Move to Trash";
 
+trashButton.addEventListener("click", () => {
+  moveToTrash("client_tasks", task.id);
+});
     card.append(
       title,
       clientName,
@@ -1870,7 +1894,8 @@ async function loadClientTasks() {
       priority,
       deadline,
       statusLabel,
-      statusSelect
+      statusSelect,
+      trashButton
     );
 
     taskList.appendChild(card);
@@ -2033,8 +2058,14 @@ async function loadPersonalProjects() {
         block: "start"
       });
     });
+const trashButton = document.createElement("button");
+trashButton.type = "button";
+trashButton.textContent = "Move to Trash";
 
-    actions.append(editButton);
+trashButton.addEventListener("click", () => {
+  moveToTrash("personal_projects", project.id);
+});
+    actions.append(editButton, trashButton);
     card.appendChild(actions);
     container.appendChild(card);
   });
