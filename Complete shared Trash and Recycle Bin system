@@ -1692,6 +1692,38 @@ description.textContent = "Description: " + (client.opportunity_description || "
 
 const status = document.createElement("p");
 status.textContent = "Status: " + (client.status || "N/A");
+const editButton = document.createElement("button");
+editButton.type = "button";
+editButton.textContent = "Edit";
+editButton.addEventListener("click", () => {
+  editingClientId = client.id;
+  document.getElementById("businessName").value =
+    client.business_name || "";
+  document.getElementById("websiteUrl").value =
+    client.website_url || "";
+  document.getElementById("platform").value =
+    client.platform || "";
+  document.getElementById("opportunitySource").value =
+    client.opportunity_source || "";
+  document.getElementById("opportunityLink").value =
+    client.opportunity_link || "";
+  document.getElementById("opportunityDescription").value =
+    client.opportunity_description || "";
+  document.getElementById("contactDetails").value =
+    client.contact_details?.notes || "";
+  document.getElementById("identifiedProblem").value =
+    client.identified_problem || "";
+  document.getElementById("proposedSolution").value =
+    client.proposed_solution || "";
+  document.getElementById("saveClientBtn").textContent =
+    "Update Client";
+  document.getElementById("clientFormMessage").textContent =
+    "Editing: " + client.business_name;
+  clientLeadForm.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+});
 const trashButton = document.createElement("button");
 trashButton.type = "button";
 trashButton.textContent = "Move to Trash";
@@ -1707,6 +1739,7 @@ card.append(
   opportunityLink,
   description,
   status,
+  editButton,
   trashButton
 );
 
@@ -1739,9 +1772,18 @@ opportunity_description: document.getElementById("opportunityDescription").value
     proposed_solution: document.getElementById("proposedSolution").value.trim() || null
   };
 
-  const { error } = await supabaseClient
+let result;
+if (editingClientId) {
+  result = await supabaseClient
+    .from("client_leads")
+    .update(clientData)
+    .eq("id", editingClientId);
+} else {
+  result = await supabaseClient
     .from("client_leads")
     .insert([clientData]);
+}
+const { error } = result;
 
   button.disabled = false;
 
@@ -1759,7 +1801,8 @@ await saveActivityLog(
 );
 
 clientLeadForm.reset();
-
+editingClientId = null;
+button.textContent = "Save Client";
 await loadSavedClients();
 });
 
@@ -1880,6 +1923,30 @@ async function loadClientTasks() {
 
       statusSelect.disabled = false;
     });
+const editButton = document.createElement("button");
+editButton.type = "button";
+editButton.textContent = "Edit";
+editButton.addEventListener("click", () => {
+  editingTaskId = task.id;
+  document.getElementById("taskClientId").value =
+    task.client_id || "";
+  document.getElementById("taskTitle").value =
+    task.task_title || "";
+  document.getElementById("taskDescription").value =
+    task.description || "";
+  document.getElementById("taskPriority").value =
+    task.priority || "medium";
+  document.getElementById("taskDueDate").value =
+    task.due_date || "";
+  document.getElementById("saveTaskBtn").textContent =
+    "Update Task";
+  document.getElementById("taskFormMessage").textContent =
+    "Editing: " + task.task_title;
+  document.getElementById("clientTaskForm").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+});
 const trashButton = document.createElement("button");
 trashButton.type = "button";
 trashButton.textContent = "Move to Trash";
@@ -1895,6 +1962,7 @@ trashButton.addEventListener("click", () => {
       deadline,
       statusLabel,
       statusSelect,
+      editButton,
       trashButton
     );
 
@@ -1904,6 +1972,7 @@ trashButton.addEventListener("click", () => {
 
 // SAVE NEW CLIENT TASK
 
+let editingTaskId = null;
 document.getElementById("clientTaskForm")
   .addEventListener("submit", async function(event) {
 
@@ -1924,9 +1993,21 @@ document.getElementById("clientTaskForm")
       due_date: document.getElementById("taskDueDate").value || null
     };
 
-    const { error } = await supabaseClient
-      .from("client_tasks")
-      .insert([taskData]);
+let result;
+if (editingTaskId) {
+  result = await supabaseClient
+    .from("client_tasks")
+    .update({
+      ...taskData,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", editingTaskId);
+} else {
+  result = await supabaseClient
+    .from("client_tasks")
+    .insert([taskData]);
+}
+const { error } = result;
 
     button.disabled = false;
 
@@ -1945,7 +2026,8 @@ await saveActivityLog(
 
 document.getElementById("clientTaskForm").reset();
 document.getElementById("taskPriority").value = "medium";
-
+editingTaskId = null;
+button.textContent = "Save Task";
 await loadClientTasks();
   });
 
