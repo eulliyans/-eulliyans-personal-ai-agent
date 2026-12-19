@@ -1242,30 +1242,110 @@ const aiChatStatus = document.getElementById("aiChatStatus");
 
 function addAIChatMessage(sender, message, isError = false) {
   const bubble = document.createElement("div");
-
   bubble.style.cssText =
     "max-width:90%;padding:13px 15px;border-radius:12px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;";
-
   bubble.style.background = sender === "You"
     ? "rgba(16,155,218,.18)"
     : "var(--panel2)";
-
   bubble.style.marginLeft = sender === "You" ? "auto" : "0";
-
   if (isError) {
     bubble.style.border = "1px solid rgba(255,153,153,.45)";
   }
-
   const label = document.createElement("strong");
   label.textContent = sender;
-
   const body = document.createElement("p");
   body.textContent = message;
   body.style.cssText = "margin:7px 0 0;color:var(--text);";
-
   bubble.append(label, body);
+  // ACTION ICONS - AI RESPONSES ONLY
+  if (sender === "EULLIYAN AI" && !isError) {
+    const actions = document.createElement("div");
+    actions.style.cssText =
+      "display:flex;align-items:center;gap:18px;margin-top:12px;";
+    function makeButton(icon, title, action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = icon;
+      button.title = title;
+      button.style.cssText =
+        "border:0;background:transparent;color:var(--muted);font-size:17px;padding:5px;cursor:pointer;";
+      button.addEventListener("click", action);
+      return button;
+    }
+    const copyButton = makeButton("📋", "Copy", async () => {
+      try {
+        await navigator.clipboard.writeText(message);
+        copyButton.textContent = "✓";
+        copyButton.title = "Copied";
+      } catch {
+        alert("Copy failed. Please select and copy the text.");
+      }
+    });
+    const soundButton = makeButton("🔊", "Read aloud", () => {
+      if (!("speechSynthesis" in window)) {
+        alert("Sound is not supported in this browser.");
+        return;
+      }
+      if (speechSynthesis.speaking) {
+        speechSynthesis.cancel();
+        soundButton.textContent = "🔊";
+        return;
+      }
+      const speech = new SpeechSynthesisUtterance(message);
+      speech.lang = "bn-BD";
+      speech.onend = () => soundButton.textContent = "🔊";
+      speechSynthesis.speak(speech);
+      soundButton.textContent = "⏹";
+    });
+    const shareButton = makeButton("↗", "Share", async () => {
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "EULLIYAN AI", text: message });
+        } else {
+          await navigator.clipboard.writeText(message);
+          alert("Share is unavailable. Response copied instead.");
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          alert("Unable to share this response.");
+        }
+      }
+    });
+    const more = document.createElement("details");
+    more.style.position = "relative";
+    const moreButton = document.createElement("summary");
+    moreButton.textContent = "⋯";
+    moreButton.title = "More options";
+    moreButton.style.cssText =
+      "list-style:none;cursor:pointer;color:var(--muted);font-size:23px;padding:2px 5px;";
+    const menu = document.createElement("div");
+    menu.style.cssText =
+      "position:absolute;bottom:30px;left:0;min-width:180px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:7px;z-index:20;box-shadow:0 5px 18px rgba(0,0,0,.25);";
+    function menuItem(text, action) {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.textContent = text;
+      item.style.cssText =
+        "display:block;width:100%;text-align:left;padding:10px;border:0;background:transparent;color:var(--text);cursor:pointer;border-radius:6px;";
+      item.addEventListener("click", () => {
+        action();
+        more.open = false;
+      });
+      return item;
+    }
+    menu.append(
+      menuItem("👍 Good response", () => {
+        aiChatStatus.textContent = "● Thanks for your feedback!";
+      }),
+      menuItem("👎 Needs improvement", () => {
+        aiChatStatus.textContent = "● Feedback noted in this chat.";
+      })
+    );
+    more.append(moreButton, menu);
+    actions.append(copyButton, soundButton, shareButton, more);
+    bubble.appendChild(actions);
+  }
   aiChatMessages.appendChild(bubble);
-
   aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
 }
 
