@@ -1544,7 +1544,25 @@ await supabaseClient
     }
 
     addAIChatMessage("EULLIYAN AI", data.reply);
-    aiChatStatus.textContent = "● Connected";
+    const { error: assistantSaveError } = await supabaseClient
+      .from("ai_chat_messages")
+      .insert([{
+        conversation_id: currentChatId,
+        user_id: userId,
+        role: "assistant",
+        content: data.reply
+      }]);
+    if (assistantSaveError) {
+      console.error("Could not save AI reply:", assistantSaveError);
+      aiChatStatus.textContent = "● Reply not saved";
+    } else {
+      await supabaseClient
+        .from("ai_chat_conversations")
+        .update({ updated_at: new Date().toISOString() })
+        .eq("id", currentChatId);
+      await loadAIChatHistory();
+      aiChatStatus.textContent = "● Connected";
+    }
 
   } catch (error) {
     const errorMessage = error instanceof Error
