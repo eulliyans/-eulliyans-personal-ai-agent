@@ -1355,6 +1355,88 @@ function addAIChatMessage(sender, message, isError = false) {
   aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
 }
 
+// EULLIYAN AI - CHAT HISTORY SYSTEM
+let currentChatId = null;
+const newAIChatBtn = document.getElementById("newAIChatBtn");
+const toggleAIChatHistory = document.getElementById("toggleAIChatHistory");
+const aiChatHistoryList = document.getElementById("aiChatHistoryList");
+async function createNewAIChat() {
+  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  if (userError || !userData.user) { alert("Please login again."); return; }
+  const { data, error } = await supabaseClient.from("ai_chat_conversations")
+    .insert([{ user_id: userData.user.id, title: "New Chat" }]).select().single();
+  if (error) { alert("Could not create chat: " + error.message); return; }
+  currentChatId = data.id;
+  aiChatMessages.innerHTML = "";
+  aiChatInput.value = "";
+  aiChatStatus.textContent = "● New Chat";
+  await loadAIChatHistory();
+  aiChatInput.focus();
+}
+async function loadAIChatHistory() {
+  const { data, error } = await supabaseClient.from("ai_chat_conversations")
+    .select("*").order("updated_at", { ascending: false });
+  if (error) { aiChatHistoryList.textContent = "Could not load history: " + error.message; return; }
+  aiChatHistoryList.innerHTML = "";
+  if (!data || data.length === 0) { aiChatHistoryList.textContent = "No saved conversations yet."; return; }
+  data.forEach(chat => {
+    const item = document.createElement("div");
+    item.style.cssText = "display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);";
+    const openButton = document.createElement("button");
+    openButton.type = "button"; openButton.textContent = chat.title;
+    openButton.style.cssText = "flex:1;text-align:left;background:transparent;border:0;color:var(--text);padding:9px;cursor:pointer;";
+    openButton.addEventListener("click", () => openAIChat(chat.id));
+    const renameButton = document.createElement("button");
+    renameButton.type = "button"; renameButton.textContent = "✏️"; renameButton.title = "Rename chat";
+    renameButton.addEventListener("click", () => renameAIChat(chat.id, chat.title));
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button"; deleteButton.textContent = "🗑️"; deleteButton.title = "Delete chat";
+    deleteButton.addEventListener("click", () => deleteAIChat(chat.id, chat.title));
+    [renameButton, deleteButton].forEach(button => {
+      button.style.cssText = "background:transparent;border:0;padding:8px;cursor:pointer;";
+    });
+    item.append(openButton, renameButton, deleteButton);
+    aiChatHistoryList.appendChild(item);
+  });
+}
+async function openAIChat(chatId) {
+  const { data, error } = await supabaseClient.from("ai_chat_messages")
+    .select("*").eq("conversation_id", chatId).order("created_at", { ascending: true });
+  if (error) { alert("Could not open chat: " + error.message); return; }
+  currentChatId = chatId;
+  aiChatMessages.innerHTML = "";
+  (data || []).forEach(message => {
+    addAIChatMessage(message.role === "user" ? "You" : "EULLIYAN AI", message.content);
+  });
+  aiChatStatus.textContent = "● Conversation loaded";
+  aiChatInput.focus();
+}
+async function renameAIChat(chatId, oldTitle) {
+  const newTitle = prompt("Enter a new chat title:", oldTitle);
+  if (!newTitle || !newTitle.trim()) return;
+  const { error } = await supabaseClient.from("ai_chat_conversations")
+    .update({ title: newTitle.trim() }).eq("id", chatId);
+  if (error) { alert("Rename failed: " + error.message); return; }
+  await loadAIChatHistory();
+}
+async function deleteAIChat(chatId, title) {
+  if (!confirm('Delete "' + title + '" and all its messages?')) return;
+  const { error } = await supabaseClient.from("ai_chat_conversations").delete().eq("id", chatId);
+  if (error) { alert("Delete failed: " + error.message); return; }
+  if (currentChatId === chatId) {
+    currentChatId = null;
+    aiChatMessages.innerHTML = "";
+    aiChatStatus.textContent = "● Chat deleted";
+  }
+  await loadAIChatHistory();
+}
+newAIChatBtn.addEventListener("click", createNewAIChat);
+toggleAIChatHistory.addEventListener("click", async () => {
+  const isHidden = aiChatHistoryList.style.display === "none";
+  aiChatHistoryList.style.display = isHidden ? "block" : "none";
+  if (isHidden) { await loadAIChatHistory(); }
+});
+
 async function sendAIChatMessage() {
   const message = aiChatInput.value.trim();
 
