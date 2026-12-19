@@ -627,9 +627,8 @@ button {
   
 <!-- AI CHAT INTERFACE -->
 <h2 class="section-title">AI Assistant Chat</h2>
-
 <div class="card" style="padding:0;overflow:hidden;">
-
+  <!-- AI HEADER -->
   <div style="padding:18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;">
     <div style="font-size:30px;">🐇</div>
     <div>
@@ -637,64 +636,79 @@ button {
       <span class="status" id="aiChatStatus">● AI connection ready</span>
     </div>
   </div>
-
-  <!-- CHAT HISTORY CONTROLS -->
-  <div id="aiChatToolbar" style="padding:12px 18px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+  <!-- CHAT TOOLBAR -->
+  <div id="aiChatToolbar"
+    style="padding:12px 18px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center;">
     <button type="button" id="newAIChatBtn"
-      style="padding:10px 14px;border:1px solid var(--border);border-radius:9px;background:var(--panel2);color:var(--text);">
-      ＋ New Chat
+      title="New Chat"
+      style="width:46px;height:44px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--text);font-size:23px;cursor:pointer;">
+      ＋
     </button>
     <button type="button" id="toggleAIChatHistory"
-      style="padding:10px 14px;border:1px solid var(--border);border-radius:9px;background:var(--panel2);color:var(--text);">
+      style="padding:11px 16px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--text);cursor:pointer;">
       ☰ Chat History
     </button>
   </div>
-  <div id="aiChatHistoryList" style="display:block;padding:12px 18px;border-bottom:1px solid var(--border);">
-    <p class="empty">Your saved conversations will appear here.</p>
-  </div>
-
-  <div id="aiChatMessages" aria-live="polite" style="padding:20px;min-height:220px;max-height:420px;overflow-y:auto;">
-  </div>
-
-  <div style="padding:15px;border-top:1px solid var(--border);">
-
-    <textarea
-      id="aiChatInput"
-      placeholder="Write a message to EULLIYAN AI..."
-      maxlength="4000"
-      rows="3"
-      style="width:100%;min-height:65px;background:#091F2B;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:13px;resize:vertical;"
-    ></textarea>
-
-    <div style="display:flex;gap:10px;margin-top:12px;">
-
-      <button
-        type="button"
-        id="aiChatSend"
-        style="flex:1;padding:13px;border:0;border-radius:10px;background:linear-gradient(110deg,var(--indigo),var(--azure),var(--aqua));color:#06202B;font-weight:bold;"
-      >
-        ➤ Send
-      </button>
-
-      <button
-        type="button"
-        disabled
-        title="Voice feature will be added later"
-        style="padding:13px 18px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--aqua);opacity:.7;"
-      >
-        🎙 Voice
-      </button>
-
+  <!-- MAIN CHAT VIEW -->
+  <div id="aiChatView">
+    <div id="aiChatMessages"
+      aria-live="polite"
+      style="padding:20px;min-height:65vh;max-height:75vh;overflow-y:auto;">
     </div>
-
-    <p style="font-size:11px;color:var(--muted);margin-bottom:0;">
-      Voice input will be configured later.
-      Avoid sharing confidential client information during testing.
-    </p>
-
+    <!-- MESSAGE INPUT -->
+    <div style="padding:15px;border-top:1px solid var(--border);">
+      <textarea
+        id="aiChatInput"
+        placeholder="Write a message to EULLIYAN AI..."
+        maxlength="4000"
+        rows="3"
+        style="width:100%;min-height:65px;background:#091F2B;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:13px;resize:vertical;"
+      ></textarea>
+      <div style="display:flex;gap:10px;margin-top:12px;">
+        <button
+          type="button"
+          id="aiChatSend"
+          style="flex:1;padding:13px;border:0;border-radius:10px;background:linear-gradient(110deg,var(--indigo),var(--azure),var(--aqua));color:#06202B;font-weight:bold;cursor:pointer;"
+        >
+          ➤ Send
+        </button>
+        <button
+          type="button"
+          disabled
+          title="Voice feature will be added later"
+          style="padding:13px 18px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--aqua);opacity:.7;"
+        >
+          🎙 Voice
+        </button>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:0;">
+        Voice input will be configured later.
+        Avoid sharing confidential client information during testing.
+      </p>
+    </div>
+  </div>
+  <!-- CHAT HISTORY VIEW -->
+  <div id="aiChatHistoryView" style="display:none;padding:18px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px;">
+      <div>
+        <h3 style="margin:0;">☰ Chat History</h3>
+        <p class="empty" style="margin:5px 0 0;">
+          Your saved conversations
+        </p>
+      </div>
+    </div>
+    <div id="aiChatHistoryList">
+      <p class="empty">Loading conversations...</p>
+    </div>
+    <button
+      type="button"
+      id="backToAIChatBtn"
+      style="width:100%;margin-top:18px;padding:13px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--text);cursor:pointer;"
+    >
+      ← Back to Conversation
+    </button>
   </div>
 </div>
-
 
   <!-- EXISTING OPERATING RULES -->
   <h2 class="section-title">Agent Operating Rules</h2>
@@ -1360,72 +1374,135 @@ let currentChatId = null;
 const newAIChatBtn = document.getElementById("newAIChatBtn");
 const toggleAIChatHistory = document.getElementById("toggleAIChatHistory");
 const aiChatHistoryList = document.getElementById("aiChatHistoryList");
+const aiChatView = document.getElementById("aiChatView");
+const aiChatHistoryView = document.getElementById("aiChatHistoryView");
+const backToAIChatBtn = document.getElementById("backToAIChatBtn");
+// SHOW CHAT VIEW
+function showAIChatView() {
+  aiChatHistoryView.style.display = "none";
+  aiChatView.style.display = "block";
+}
+// SHOW HISTORY VIEW
+async function showAIChatHistoryView() {
+  aiChatView.style.display = "none";
+  aiChatHistoryView.style.display = "block";
+  await loadAIChatHistory();
+}
+// CREATE NEW CHAT
 async function createNewAIChat() {
   const { data, error } = await supabaseClient.rpc("create_or_reuse_empty_chat");
-
   if (error) {
     alert("Could not create chat: " + error.message);
     return;
   }
-
   currentChatId = data;
   aiChatMessages.innerHTML = "";
   aiChatInput.value = "";
   aiChatStatus.textContent = "● New Chat";
-
+  showAIChatView();
   await loadAIChatHistory();
   aiChatInput.focus();
 }
+// LOAD CHAT HISTORY
 async function loadAIChatHistory() {
-  const { data, error } = await supabaseClient.from("ai_chat_conversations")
-    .select("*").order("updated_at", { ascending: false });
-  if (error) { aiChatHistoryList.textContent = "Could not load history: " + error.message; return; }
+  const { data, error } = await supabaseClient
+    .from("ai_chat_conversations")
+    .select("*")
+    .order("updated_at", { ascending: false });
+  if (error) {
+    aiChatHistoryList.textContent =
+      "Could not load history: " + error.message;
+    return;
+  }
   aiChatHistoryList.innerHTML = "";
-  if (!data || data.length === 0) { aiChatHistoryList.textContent = "No saved conversations yet."; return; }
+  if (!data || data.length === 0) {
+    aiChatHistoryList.textContent = "No saved conversations yet.";
+    return;
+  }
   data.forEach(chat => {
     const item = document.createElement("div");
-    item.style.cssText = "display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);";
+    item.style.cssText =
+      "display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);";
     const openButton = document.createElement("button");
-    openButton.type = "button"; openButton.textContent = chat.title;
-    openButton.style.cssText = "flex:1;text-align:left;background:transparent;border:0;color:var(--text);padding:9px;cursor:pointer;";
-    openButton.addEventListener("click", () => openAIChat(chat.id));
+    openButton.type = "button";
+    openButton.textContent = chat.title || "New Chat";
+    openButton.style.cssText =
+      "flex:1;text-align:left;background:transparent;border:0;color:var(--text);padding:10px;cursor:pointer;min-width:0;overflow-wrap:anywhere;";
+    openButton.addEventListener("click", () => {
+      openAIChat(chat.id);
+    });
     const renameButton = document.createElement("button");
-    renameButton.type = "button"; renameButton.textContent = "✏️"; renameButton.title = "Rename chat";
-    renameButton.addEventListener("click", () => renameAIChat(chat.id, chat.title));
+    renameButton.type = "button";
+    renameButton.textContent = "✏️";
+    renameButton.title = "Rename chat";
+    renameButton.addEventListener("click", () => {
+      renameAIChat(chat.id, chat.title);
+    });
     const deleteButton = document.createElement("button");
-    deleteButton.type = "button"; deleteButton.textContent = "🗑️"; deleteButton.title = "Delete chat";
-    deleteButton.addEventListener("click", () => deleteAIChat(chat.id, chat.title));
+    deleteButton.type = "button";
+    deleteButton.textContent = "🗑️";
+    deleteButton.title = "Delete chat";
+    deleteButton.addEventListener("click", () => {
+      deleteAIChat(chat.id, chat.title);
+    });
     [renameButton, deleteButton].forEach(button => {
-      button.style.cssText = "background:transparent;border:0;padding:8px;cursor:pointer;";
+      button.style.cssText =
+        "background:transparent;border:0;padding:8px;cursor:pointer;";
     });
     item.append(openButton, renameButton, deleteButton);
     aiChatHistoryList.appendChild(item);
   });
 }
+// OPEN SELECTED CHAT
 async function openAIChat(chatId) {
-  const { data, error } = await supabaseClient.from("ai_chat_messages")
-    .select("*").eq("conversation_id", chatId).order("created_at", { ascending: true });
-  if (error) { alert("Could not open chat: " + error.message); return; }
+  const { data, error } = await supabaseClient
+    .from("ai_chat_messages")
+    .select("*")
+    .eq("conversation_id", chatId)
+    .order("created_at", { ascending: true });
+  if (error) {
+    alert("Could not open chat: " + error.message);
+    return;
+  }
   currentChatId = chatId;
   aiChatMessages.innerHTML = "";
   (data || []).forEach(message => {
-    addAIChatMessage(message.role === "user" ? "You" : "EULLIYAN AI", message.content);
+    addAIChatMessage(
+      message.role === "user" ? "You" : "EULLIYAN AI",
+      message.content
+    );
   });
   aiChatStatus.textContent = "● Conversation loaded";
+  showAIChatView();
   aiChatInput.focus();
 }
+// RENAME CHAT
 async function renameAIChat(chatId, oldTitle) {
   const newTitle = prompt("Enter a new chat title:", oldTitle);
   if (!newTitle || !newTitle.trim()) return;
-  const { error } = await supabaseClient.from("ai_chat_conversations")
-    .update({ title: newTitle.trim() }).eq("id", chatId);
-  if (error) { alert("Rename failed: " + error.message); return; }
+  const { error } = await supabaseClient
+    .from("ai_chat_conversations")
+    .update({ title: newTitle.trim() })
+    .eq("id", chatId);
+  if (error) {
+    alert("Rename failed: " + error.message);
+    return;
+  }
   await loadAIChatHistory();
 }
+// DELETE CHAT
 async function deleteAIChat(chatId, title) {
-  if (!confirm('Delete "' + title + '" and all its messages?')) return;
-  const { error } = await supabaseClient.from("ai_chat_conversations").delete().eq("id", chatId);
-  if (error) { alert("Delete failed: " + error.message); return; }
+  if (!confirm('Delete "' + title + '" and all its messages?')) {
+    return;
+  }
+  const { error } = await supabaseClient
+    .from("ai_chat_conversations")
+    .delete()
+    .eq("id", chatId);
+  if (error) {
+    alert("Delete failed: " + error.message);
+    return;
+  }
   if (currentChatId === chatId) {
     currentChatId = null;
     aiChatMessages.innerHTML = "";
@@ -1433,10 +1510,10 @@ async function deleteAIChat(chatId, title) {
   }
   await loadAIChatHistory();
 }
+// BUTTON EVENTS
 newAIChatBtn.addEventListener("click", createNewAIChat);
-toggleAIChatHistory.addEventListener("click", async () => {
-  await loadAIChatHistory();
-});
+toggleAIChatHistory.addEventListener("click", showAIChatHistoryView);
+backToAIChatBtn.addEventListener("click", showAIChatView);
 
 async function sendAIChatMessage() {
   const message = aiChatInput.value.trim();
@@ -1604,9 +1681,7 @@ await loadSavedClients();
 await loadTrash();
 await loadClientTasks();
 await loadApprovalRequests();
-   
 await loadAIChatHistory();
-
 // Restore the latest conversation
 const { data: latestChat, error: latestChatError } =
   await supabaseClient
@@ -1615,11 +1690,9 @@ const { data: latestChat, error: latestChatError } =
     .order("updated_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-
 if (!latestChatError && latestChat) {
   await openAIChat(latestChat.id);
 }
-
   return true;
 }
 // EULLIYAN AI - ACTIVITY LOG SYSTEM
