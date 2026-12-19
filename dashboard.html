@@ -638,16 +638,22 @@ button {
     </div>
   </div>
 
+  <!-- CHAT HISTORY CONTROLS -->
+  <div id="aiChatToolbar" style="padding:12px 18px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+    <button type="button" id="newAIChatBtn"
+      style="padding:10px 14px;border:1px solid var(--border);border-radius:9px;background:var(--panel2);color:var(--text);">
+      ＋ New Chat
+    </button>
+    <button type="button" id="toggleAIChatHistory"
+      style="padding:10px 14px;border:1px solid var(--border);border-radius:9px;background:var(--panel2);color:var(--text);">
+      ☰ Chat History
+    </button>
+  </div>
+  <div id="aiChatHistoryList" style="display:none;padding:12px 18px;border-bottom:1px solid var(--border);">
+    <p class="empty">Your saved conversations will appear here.</p>
+  </div>
+
   <div id="aiChatMessages" aria-live="polite" style="padding:20px;min-height:220px;max-height:420px;overflow-y:auto;">
-    <div style="background:var(--panel2);padding:15px;border-radius:12px;max-width:90%;">
-      <strong>Hello! 👋</strong>
-      <p style="color:var(--muted);line-height:1.7;margin-bottom:0;">
-        I am your Personal Business Assistant.
-        Ask me about client discovery, web development,
-        business planning and organizing your work.
-        I will explain everything step by step.
-      </p>
-    </div>
   </div>
 
   <div style="padding:15px;border-top:1px solid var(--border);">
