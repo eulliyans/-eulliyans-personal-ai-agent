@@ -1603,6 +1603,22 @@ await loadSavedClients();
 await loadTrash();
 await loadClientTasks();
 await loadApprovalRequests();
+   
+await loadAIChatHistory();
+
+// Restore the latest conversation
+const { data: latestChat, error: latestChatError } =
+  await supabaseClient
+    .from("ai_chat_conversations")
+    .select("id")
+    .order("updated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+if (!latestChatError && latestChat) {
+  await openAIChat(latestChat.id);
+}
+
   return true;
 }
 // EULLIYAN AI - ACTIVITY LOG SYSTEM
