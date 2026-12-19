@@ -513,6 +513,7 @@ button {
 
     <button class="nav-button active" data-page="overview">◈ Overview</button>
     <button class="nav-button" data-page="agent">✧ AI Agent</button>
+    <button class="nav-button" data-page="agent-rules">🛡 Agent Rules</button>
     <button class="nav-button" data-page="clients">♙ Client Finder</button>
     <button class="nav-button" data-page="work">▣ Client Work</button>
     <button class="nav-button" data-page="approvals">🔐 Approval Queue</button>
@@ -614,112 +615,99 @@ button {
 
 <!-- AI AGENT -->
 <section class="page-section" id="agent">
-
-  <div class="card">
-    <div class="feature-icon">🐇</div>
-    <h2>Personal AI Agent</h2>
-    <p class="empty">
-      Your Personal Business Agent will help you learn, organize work and grow EULLIYAN'S.
-    </p>
-    <span class="status">● Chat Interface Ready — AI connection pending</span>
-  </div>
-
-  
-<!-- AI CHAT INTERFACE -->
-<h2 class="section-title">AI Assistant Chat</h2>
-<div class="card" style="padding:0;overflow:hidden;">
-  <!-- AI HEADER -->
-  <div style="padding:18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;">
-    <div style="font-size:30px;">🐇</div>
-    <div>
-      <h3 style="margin:0;">EULLIYAN AI Assistant</h3>
-      <span class="status" id="aiChatStatus">● AI connection ready</span>
-    </div>
-  </div>
-  <!-- CHAT TOOLBAR -->
-  <div id="aiChatToolbar"
-    style="padding:12px 18px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center;">
-    <button type="button" id="newAIChatBtn"
-      title="New Chat"
-      style="width:46px;height:44px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--text);font-size:23px;cursor:pointer;">
-      ＋
-    </button>
-    <button type="button" id="toggleAIChatHistory"
-      style="padding:11px 16px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--text);cursor:pointer;">
-      ☰ Chat History
-    </button>
-  </div>
-  <!-- MAIN CHAT VIEW -->
-  <div id="aiChatView">
-    <div id="aiChatMessages"
-      aria-live="polite"
-      style="padding:20px;min-height:65vh;max-height:75vh;overflow-y:auto;">
-    </div>
-    <!-- MESSAGE INPUT -->
-    <div style="padding:15px;border-top:1px solid var(--border);">
-      <textarea
-        id="aiChatInput"
-        placeholder="Write a message to EULLIYAN AI..."
-        maxlength="4000"
-        rows="3"
-        style="width:100%;min-height:65px;background:#091F2B;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:13px;resize:vertical;"
-      ></textarea>
-      <div style="display:flex;gap:10px;margin-top:12px;">
-        <button
-          type="button"
-          id="aiChatSend"
-          style="flex:1;padding:13px;border:0;border-radius:10px;background:linear-gradient(110deg,var(--indigo),var(--azure),var(--aqua));color:#06202B;font-weight:bold;cursor:pointer;"
-        >
-          ➤ Send
-        </button>
-        <button
-          type="button"
-          disabled
-          title="Voice feature will be added later"
-          style="padding:13px 18px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--aqua);opacity:.7;"
-        >
-          🎙 Voice
-        </button>
-      </div>
-      <p style="font-size:11px;color:var(--muted);margin-bottom:0;">
-        Voice input will be configured later.
-        Avoid sharing confidential client information during testing.
-      </p>
-    </div>
-  </div>
-  <!-- CHAT HISTORY VIEW -->
-  <div id="aiChatHistoryView" style="display:none;padding:18px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px;">
+  <!-- AI CHAT INTERFACE -->
+  <h2 class="section-title">AI Assistant Chat</h2>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <!-- AI HEADER -->
+    <div style="padding:18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;">
+      <div style="font-size:30px;">🐇</div>
       <div>
-        <h3 style="margin:0;">☰ Chat History</h3>
-        <p class="empty" style="margin:5px 0 0;">
-          Your saved conversations
+        <h3 style="margin:0;">EULLIYAN AI Assistant</h3>
+        <span class="status" id="aiChatStatus">● AI connection ready</span>
+      </div>
+    </div>
+    <!-- CHAT TOOLBAR -->
+    <div id="aiChatToolbar"
+      style="padding:12px 18px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center;">
+      <button type="button" id="newAIChatBtn"
+        title="New Chat"
+        style="width:46px;height:44px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--text);font-size:23px;cursor:pointer;">
+        ＋
+      </button>
+      <button type="button" id="toggleAIChatHistory"
+        style="padding:11px 16px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--text);cursor:pointer;">
+        ☰ Chat History
+      </button>
+    </div>
+    <!-- MAIN CHAT VIEW -->
+    <div id="aiChatView">
+      <div id="aiChatMessages"
+        aria-live="polite"
+        style="padding:15px;min-height:40vh;max-height:55vh;overflow-y:auto;">
+      </div>
+      <!-- MESSAGE INPUT -->
+      <div style="padding:15px;border-top:1px solid var(--border);">
+        <textarea
+          id="aiChatInput"
+          placeholder="Write a message to EULLIYAN AI..."
+          maxlength="4000"
+          rows="2"
+          style="width:100%;min-height:55px;background:#091F2B;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:13px;resize:vertical;"
+        ></textarea>
+        <div style="display:flex;gap:10px;margin-top:12px;">
+          <button
+            type="button"
+            id="aiChatSend"
+            style="flex:1;padding:13px;border:0;border-radius:10px;background:linear-gradient(110deg,var(--indigo),var(--azure),var(--aqua));color:#06202B;font-weight:bold;cursor:pointer;"
+          >
+            ➤ Send
+          </button>
+          <button
+            type="button"
+            disabled
+            title="Voice feature will be added later"
+            style="padding:13px 18px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--aqua);opacity:.7;"
+          >
+            🎙 Voice
+          </button>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:0;">
+          Voice input will be configured later.
+          Avoid sharing confidential client information during testing.
         </p>
       </div>
     </div>
-    <div id="aiChatHistoryList">
-      <p class="empty">Loading conversations...</p>
+    <!-- CHAT HISTORY VIEW -->
+    <div id="aiChatHistoryView" style="display:none;padding:18px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px;">
+        <div>
+          <h3 style="margin:0;">☰ Chat History</h3>
+          <p class="empty" style="margin:5px 0 0;">
+            Your saved conversations
+          </p>
+        </div>
+      </div>
+      <div id="aiChatHistoryList">
+        <p class="empty">Loading conversations...</p>
+      </div>
+      <button
+        type="button"
+        id="backToAIChatBtn"
+        style="width:100%;margin-top:18px;padding:13px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--text);cursor:pointer;"
+      >
+        ← Back to Conversation
+      </button>
     </div>
-    <button
-      type="button"
-      id="backToAIChatBtn"
-      style="width:100%;margin-top:18px;padding:13px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--text);cursor:pointer;"
-    >
-      ← Back to Conversation
-    </button>
   </div>
-</div>
-
-  <!-- EXISTING OPERATING RULES -->
+</section>
+<!-- AGENT RULES -->
+<section class="page-section" id="agent-rules">
   <h2 class="section-title">Agent Operating Rules</h2>
-
   <p class="empty">
     These are the agreed permission rules for the Agent.
     Actual AI conversation and task execution will be connected in later development steps.
   </p>
-
   <div class="grid-two">
-
     <div class="card feature">
       <div class="feature-icon">📘</div>
       <h3>Teach Me Mode</h3>
@@ -729,7 +717,6 @@ button {
       </p>
       <span class="status">● Guidance rule defined</span>
     </div>
-
     <div class="card feature">
       <div class="feature-icon">⚙️</div>
       <h3>Auto Mode</h3>
@@ -739,7 +726,6 @@ button {
       </p>
       <span class="status">● Limited automation planned</span>
     </div>
-
     <div class="card feature">
       <div class="feature-icon">🛡️</div>
       <h3>Owner Approval</h3>
@@ -749,7 +735,6 @@ button {
       </p>
       <span class="status">● Owner control required</span>
     </div>
-
     <div class="card feature">
       <div class="feature-icon">💡</div>
       <h3>Suggest Mode</h3>
@@ -759,12 +744,8 @@ button {
       </p>
       <span class="status">● Recommendation rule defined</span>
     </div>
-
   </div>
 </section>
-
-
-
     <!-- CLIENTS -->
 <section class="page-section" id="clients">
  <!-- GOOGLE BUSINESS DISCOVERY -->
