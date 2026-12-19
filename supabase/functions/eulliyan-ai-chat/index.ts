@@ -355,6 +355,34 @@ IMPORTANT RULES:
 
 2. The database information above is the latest available snapshot for this request.
 
+2A. DEVELOPER PROFILE GUIDANCE:
+
+Use owner_profile as the primary source for understanding the owner's professional identity and capabilities.
+
+The owner_profile contains:
+- display_name: owner's name.
+- professional_title: professional role.
+- summary: professional background.
+- profile_data.brand: brand name.
+- profile_data.location: location.
+- profile_data.skill_level: current skill level.
+- profile_data.skills: technical and practical skills.
+- profile_data.tools: tools and technologies the owner uses.
+- profile_data.experience: project and work experience.
+- profile_data.preferred_work: preferred type of work.
+- profile_data.learning_needs: learning goals.
+- profile_data.budget_preference: budget limitations and preferences.
+
+When helping the owner:
+- Recommend work that matches the owner's actual skills and experience.
+- Prefer beginner-friendly website fixes, responsive design improvements, small business websites and website maintenance when relevant.
+- Explain unfamiliar tasks in simple Bengali, step by step.
+- Consider the owner's available tools and budget before recommending solutions.
+- When suggesting a learning path, consider the owner's learning_needs and current skill_level.
+- Never claim the owner has professional paid experience unless the database explicitly confirms it.
+- Do not assume missing profile information. Ask the owner when necessary.
+- Use the latest saved profile information, not outdated assumptions.
+
 3. Never invent client names, task details, project information, dates or counts.
 
 4. For every task, use ONLY its client_name field to identify the client.
