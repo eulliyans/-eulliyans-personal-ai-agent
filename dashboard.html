@@ -1085,6 +1085,55 @@ document.getElementById("businessSearchForm")
   </div>
 </section>
 
+<!-- DEVELOPER PROFILE -->
+<section class="page-section" id="developer-profile">
+  <div class="card">
+    <h2>👨‍💻 Developer Profile</h2>
+    <p style="color:var(--muted);line-height:1.6;">
+      Your professional identity, skills and working preferences.
+      This profile helps EULLIYAN AI understand your capabilities.
+    </p>
+  </div>
+  <div class="card">
+    <h3>Personal Information</h3>
+    <label>Display Name</label>
+    <input id="profileName" type="text" placeholder="Your name">
+    <label>Professional Title</label>
+    <input id="profileTitle" type="text" placeholder="Web Developer | Digital Creator">
+    <label>Professional Summary</label>
+    <textarea id="profileSummary" rows="4" placeholder="Tell us about yourself..."></textarea>
+    <label>Brand Name</label>
+    <input id="profileBrand" type="text" placeholder="EULLIYAN'S">
+    <label>Location</label>
+    <input id="profileLocation" type="text" placeholder="Jeddah, Saudi Arabia">
+    <label>Skill Level</label>
+    <input id="profileLevel" type="text" placeholder="Beginner-to-developing">
+  </div>
+  <div class="card">
+    <h3>Skills & Tools</h3>
+    <label>My Skills</label>
+    <textarea id="profileSkills" rows="4" placeholder="HTML, CSS, JavaScript, Responsive Design..."></textarea>
+    <label>Tools & Technologies</label>
+    <textarea id="profileTools" rows="4" placeholder="GitHub, Supabase, Netlify, Gemini API..."></textarea>
+    <label>Experience</label>
+    <textarea id="profileExperience" rows="4" placeholder="Describe your projects and experience..."></textarea>
+  </div>
+  <div class="card">
+    <h3>Work & Learning Preferences</h3>
+    <label>Preferred Work</label>
+    <textarea id="profileWork" rows="3" placeholder="Small business websites and website maintenance"></textarea>
+    <label>Learning Needs</label>
+    <textarea id="profileLearning" rows="3" placeholder="What do you want to learn next?"></textarea>
+    <label>Budget Preference</label>
+    <input id="profileBudget" type="text" placeholder="Free or low-cost tools until first paid client">
+  </div>
+  <div class="card">
+    <button type="button" id="saveDeveloperProfile">💾 Save Developer Profile</button>
+    <p id="developerProfileStatus" style="color:var(--muted);margin-top:12px;">Profile data will load from Supabase.</p>
+  </div>
+</section>
+<!-- END DEVELOPER PROFILE -->
+
     <!-- SETTINGS -->
     <section class="page-section" id="settings">
       <div class="card">
@@ -1562,6 +1611,59 @@ async function loadTrash() {
   }
 }
 
+
+// =====================================
+// EULLIYAN AI - DEVELOPER PROFILE
+// =====================================
+let developerProfileData = {};
+async function loadDeveloperProfile() {
+  const status = document.getElementById("developerProfileStatus");
+  status.textContent = "Loading developer profile...";
+  const { data, error } = await supabaseClient
+    .from("owner_profile").select("*").eq("owner_id", OWNER_ID).maybeSingle();
+  if (error) { status.textContent = "Could not load profile: " + error.message; return; }
+  if (!data) { status.textContent = "No existing owner profile found."; return; }
+  developerProfileData = data.profile_data || {};
+  document.getElementById("profileName").value = data.display_name || "";
+  document.getElementById("profileTitle").value = data.professional_title || "";
+  document.getElementById("profileSummary").value = data.summary || "";
+  document.getElementById("profileBrand").value = developerProfileData.brand || "";
+  document.getElementById("profileLocation").value = developerProfileData.location || "";
+  document.getElementById("profileLevel").value = developerProfileData.skill_level || "";
+  document.getElementById("profileSkills").value = developerProfileData.skills || "";
+  document.getElementById("profileTools").value = developerProfileData.tools || "";
+  document.getElementById("profileExperience").value = developerProfileData.experience || "";
+  document.getElementById("profileWork").value = developerProfileData.preferred_work || "";
+  document.getElementById("profileLearning").value = developerProfileData.learning_needs || "";
+  document.getElementById("profileBudget").value = developerProfileData.budget_preference || "";
+  status.textContent = "Profile loaded successfully.";
+}
+document.getElementById("saveDeveloperProfile").addEventListener("click", async function() {
+  const button = this;
+  const status = document.getElementById("developerProfileStatus");
+  button.disabled = true; button.textContent = "Saving...";
+  const updatedProfileData = { ...developerProfileData,
+    brand: document.getElementById("profileBrand").value.trim(),
+    location: document.getElementById("profileLocation").value.trim(),
+    skill_level: document.getElementById("profileLevel").value.trim(),
+    skills: document.getElementById("profileSkills").value.trim(),
+    tools: document.getElementById("profileTools").value.trim(),
+    experience: document.getElementById("profileExperience").value.trim(),
+    preferred_work: document.getElementById("profileWork").value.trim(),
+    learning_needs: document.getElementById("profileLearning").value.trim(),
+    budget_preference: document.getElementById("profileBudget").value.trim() };
+  const { data, error } = await supabaseClient.from("owner_profile").update({
+    display_name: document.getElementById("profileName").value.trim(),
+    professional_title: document.getElementById("profileTitle").value.trim(),
+    summary: document.getElementById("profileSummary").value.trim(),
+    profile_data: updatedProfileData, updated_at: new Date().toISOString()
+  }).eq("owner_id", OWNER_ID).select("owner_id").maybeSingle();
+  if (error) { status.textContent = "Save failed: " + error.message; }
+  else if (!data) { status.textContent = "No profile updated. Check owner access."; }
+  else { developerProfileData = updatedProfileData; status.textContent = "Developer Profile saved successfully!"; }
+  button.disabled = false; button.textContent = "💾 Save Developer Profile";
+});
+
 // Sidebar navigation
 const navButtons = document.querySelectorAll(".nav-button");
 const sections = document.querySelectorAll(".page-section");
@@ -1583,6 +1685,9 @@ if (page === "trash") {
 }
 if (page === "activity") {
   loadActivityLogs();
+}
+if (page === "developer-profile") {
+  loadDeveloperProfile();
 }
     document.getElementById("pageTitle").textContent =
       button.textContent.trim();
