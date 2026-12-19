@@ -1361,15 +1361,18 @@ const newAIChatBtn = document.getElementById("newAIChatBtn");
 const toggleAIChatHistory = document.getElementById("toggleAIChatHistory");
 const aiChatHistoryList = document.getElementById("aiChatHistoryList");
 async function createNewAIChat() {
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-  if (userError || !userData.user) { alert("Please login again."); return; }
-  const { data, error } = await supabaseClient.from("ai_chat_conversations")
-    .insert([{ user_id: userData.user.id, title: "New Chat" }]).select().single();
-  if (error) { alert("Could not create chat: " + error.message); return; }
-  currentChatId = data.id;
+  const { data, error } = await supabaseClient.rpc("create_or_reuse_empty_chat");
+
+  if (error) {
+    alert("Could not create chat: " + error.message);
+    return;
+  }
+
+  currentChatId = data;
   aiChatMessages.innerHTML = "";
   aiChatInput.value = "";
   aiChatStatus.textContent = "● New Chat";
+
   await loadAIChatHistory();
   aiChatInput.focus();
 }
