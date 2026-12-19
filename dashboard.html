@@ -1442,6 +1442,58 @@ async function sendAIChatMessage() {
 
   if (!message || aiChatSend.disabled) return;
 
+// Save user message to Supabase
+const { data: userData, error: userError } =
+  await supabaseClient.auth.getUser();
+
+if (userError || !userData.user) {
+  alert("Please login again.");
+  return;
+}
+
+const userId = userData.user.id;
+
+// Create a conversation if none is selected
+if (!currentChatId) {
+  const { data: newChat, error: chatError } =
+    await supabaseClient
+      .from("ai_chat_conversations")
+      .insert([{
+        user_id: userId,
+        title: message.slice(0, 40)
+      }])
+      .select()
+      .single();
+
+  if (chatError) {
+    alert("Could not create chat: " + chatError.message);
+    return;
+  }
+
+  currentChatId = newChat.id;
+}
+
+// Save the user's message
+const { error: saveError } = await supabaseClient
+  .from("ai_chat_messages")
+  .insert([{
+    conversation_id: currentChatId,
+    user_id: userId,
+    role: "user",
+    content: message
+  }]);
+
+if (saveError) {
+  alert("Could not save message: " + saveError.message);
+  return;
+}
+
+// Update conversation time
+await supabaseClient
+  .from("ai_chat_conversations")
+  .update({ updated_at: new Date().toISOString() })
+  .eq("id", currentChatId);
+
   aiChatSend.disabled = true;
   aiChatInput.disabled = true;
   aiChatSend.textContent = "Thinking...";
