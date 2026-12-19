@@ -649,7 +649,7 @@ button {
       ☰ Chat History
     </button>
   </div>
-  <div id="aiChatHistoryList" style="display:none;padding:12px 18px;border-bottom:1px solid var(--border);">
+  <div id="aiChatHistoryList" style="display:block;padding:12px 18px;border-bottom:1px solid var(--border);">
     <p class="empty">Your saved conversations will appear here.</p>
   </div>
 
@@ -1432,9 +1432,7 @@ async function deleteAIChat(chatId, title) {
 }
 newAIChatBtn.addEventListener("click", createNewAIChat);
 toggleAIChatHistory.addEventListener("click", async () => {
-  const isHidden = aiChatHistoryList.style.display === "none";
-  aiChatHistoryList.style.display = isHidden ? "block" : "none";
-  if (isHidden) { await loadAIChatHistory(); }
+  await loadAIChatHistory();
 });
 
 async function sendAIChatMessage() {
