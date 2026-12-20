@@ -142,39 +142,71 @@ function extractWebsiteInfo(html: string) {
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, maxLength);
-
-  const getText = (pattern: RegExp, maxLength: number) =>
-    cleanText(html.match(pattern)?.[1] || "", maxLength);
-
-  const title = getText(
-    /<title[^>]*>([\s\S]*?)<\/title>/i,
+  const getAttr = (tag: string, name: string) => {
+    const match = tag.match(
+      new RegExp("\\b" + name + "\\s*=\\s*([\"'])(.*?)\\1", "i")
+    );
+    return match?.[2]?.trim() || "";
+  };
+  const getMeta = (key: string, attribute: string) => {
+    const tags = html.match(/<meta\b[^>]*>/gi) || [];
+    for (const tag of tags) {
+      if (getAttr(tag, attribute).toLowerCase() === key.toLowerCase()) {
+        return getAttr(tag, "content");
+      }
+    }
+    return "";
+  };
+  const title = cleanText(
+    html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "",
     200
   );
-
-  const descriptionMatch =
-    html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i)
-    || html.match(/<meta[^>]+content=["']([^"']*)["'][^>]+name=["']description["']/i);
-
   const description = cleanText(
-    descriptionMatch?.[1] || "",
+    getMeta("description", "name"),
     500
   );
-
   const headings = [...html.matchAll(
     /<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/gi
   )]
     .slice(0, 15)
     .map(match => cleanText(match[1], 160))
     .filter(Boolean);
-
-  const hasViewport =
-    /<meta[^>]+name=["']viewport["']/i.test(html);
-
+  const h1Count = [...html.matchAll(/<h1\b[^>]*>/gi)].length;
+  const images = html.match(/<img\b[^>]*>/gi) || [];
+  const imagesMissingAlt = images.filter(
+    tag => getAttr(tag, "alt") === ""
+  ).length;
+  const links = html.match(/<a\b[^>]*>/gi) || [];
+  const canonicalTag = (html.match(
+    /<link\b(?=[^>]*\brel\s*=\s*["'][^"']*\bcanonical\b[^"']*["'])[^>]*>/i
+  ) || [])[0] || "";
+  const robots = getMeta("robots", "name");
+  const ogTitle = getMeta("og:title", "property");
+  const ogDescription = getMeta("og:description", "property");
+  const ogImage = getMeta("og:image", "property");
   return {
     title,
+    titleLength: title.length,
     description,
+    descriptionLength: description.length,
     headings,
-    hasViewport
+    h1Count,
+    hasViewport: /<meta[^>]+name=["']viewport["']/i.test(html),
+    htmlLang: getAttr(
+      (html.match(/<html\b[^>]*>/i) || [""])[0],
+      "lang"
+    ),
+    canonical: getAttr(canonicalTag, "href"),
+    robots,
+    hasNoindex: /\bnoindex\b/i.test(robots),
+    openGraph: {
+      title: ogTitle,
+      description: ogDescription,
+      image: ogImage
+    },
+    imageCount: images.length,
+    imagesMissingAlt,
+    linkCount: links.length
   };
 }
 export default {
@@ -354,34 +386,6 @@ IMPORTANT RULES:
 1. Use the supplied database information when answering questions about the owner's profile, skills, knowledge, clients, tasks and projects.
 
 2. The database information above is the latest available snapshot for this request.
-
-2A. DEVELOPER PROFILE GUIDANCE:
-
-Use owner_profile as the primary source for understanding the owner's professional identity and capabilities.
-
-The owner_profile contains:
-- display_name: owner's name.
-- professional_title: professional role.
-- summary: professional background.
-- profile_data.brand: brand name.
-- profile_data.location: location.
-- profile_data.skill_level: current skill level.
-- profile_data.skills: technical and practical skills.
-- profile_data.tools: tools and technologies the owner uses.
-- profile_data.experience: project and work experience.
-- profile_data.preferred_work: preferred type of work.
-- profile_data.learning_needs: learning goals.
-- profile_data.budget_preference: budget limitations and preferences.
-
-When helping the owner:
-- Recommend work that matches the owner's actual skills and experience.
-- Prefer beginner-friendly website fixes, responsive design improvements, small business websites and website maintenance when relevant.
-- Explain unfamiliar tasks in simple Bengali, step by step.
-- Consider the owner's available tools and budget before recommending solutions.
-- When suggesting a learning path, consider the owner's learning_needs and current skill_level.
-- Never claim the owner has professional paid experience unless the database explicitly confirms it.
-- Do not assume missing profile information. Ask the owner when necessary.
-- Use the latest saved profile information, not outdated assumptions.
 
 3. Never invent client names, task details, project information, dates or counts.
 
