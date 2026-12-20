@@ -1502,13 +1502,16 @@ async function sendAIChatMessage() {
   const message = aiChatInput.value.trim();
 
   if (!message || aiChatSend.disabled) return;
-
+  aiChatSend.disabled = true;
+  aiChatInput.disabled = true;
 // Save user message to Supabase
 const { data: userData, error: userError } =
   await supabaseClient.auth.getUser();
 
 if (userError || !userData.user) {
   alert("Please login again.");
+  aiChatSend.disabled = false;
+  aiChatInput.disabled = false;
   return;
 }
 
@@ -1526,8 +1529,10 @@ if (!currentChatId) {
       .select()
       .single();
 
-  if (chatError) {
+    if (chatError) {
     alert("Could not create chat: " + chatError.message);
+    aiChatSend.disabled = false;
+    aiChatInput.disabled = false;
     return;
   }
 
@@ -1546,6 +1551,8 @@ const { error: saveError } = await supabaseClient
 
 if (saveError) {
   alert("Could not save message: " + saveError.message);
+  aiChatSend.disabled = false;
+  aiChatInput.disabled = false;
   return;
 }
 
@@ -1555,8 +1562,6 @@ await supabaseClient
   .update({ updated_at: new Date().toISOString() })
   .eq("id", currentChatId);
 
-  aiChatSend.disabled = true;
-  aiChatInput.disabled = true;
   aiChatSend.textContent = "Thinking...";
   aiChatStatus.textContent = "● EULLIYAN AI is thinking...";
 
