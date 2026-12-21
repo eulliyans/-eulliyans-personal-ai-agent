@@ -25,8 +25,6 @@ https://eulliyans.github.io/Fawaz-Cafeteria/
 Bufia Zamzam:
 https://eulliyans.github.io/Bufia-Zamzam/
 
-Arthik Swachchhota:
-https://arthikswachchhota.github.io/Artik-cwachchhota/
 
 Portfolio:
 https://eulliyans-portfolio.netlify.app/
