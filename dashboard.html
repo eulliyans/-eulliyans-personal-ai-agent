@@ -1764,47 +1764,120 @@ async function loadOverview() {
       error ? "—" : count;
   }
 }
-   // Load Owner Approval Requests
+   
+// Load Owner Approval Requests
 async function loadApprovalRequests() {
   const container = document.getElementById("approvalRequestList");
+
   const { data, error } = await supabaseClient
     .from("approval_requests")
     .select("*")
     .eq("status", "pending")
     .eq("is_deleted", false)
     .order("created_at", { ascending: false });
+
   if (error) {
-    container.textContent = "Could not load requests: " + error.message;
+    container.textContent =
+      "Could not load requests: " + error.message;
     return;
   }
+
   container.innerHTML = "";
+
   if (!data || data.length === 0) {
     container.textContent = "No pending approval requests.";
     return;
   }
+
   data.forEach(request => {
     const card = document.createElement("div");
     card.className = "card";
+
     const title = document.createElement("h3");
     title.textContent = request.requested_action;
+
     const description = document.createElement("p");
     description.textContent = request.description;
+
     const mode = document.createElement("p");
     mode.textContent = "Mode: " + request.mode;
+
     const date = document.createElement("small");
-    date.textContent = new Date(request.created_at).toLocaleString();
+    date.textContent =
+      new Date(request.created_at).toLocaleString();
+
+    const approveButton = document.createElement("button");
+    approveButton.type = "button";
+    approveButton.textContent = "Approve";
+
+    const rejectButton = document.createElement("button");
+    rejectButton.type = "button";
+    rejectButton.textContent = "Reject";
+
     const trashButton = document.createElement("button");
     trashButton.type = "button";
     trashButton.textContent = "Move to Trash";
+
+    async function decideRequest(decision) {
+      if (
+        !confirm(
+          "Are you sure you want to " + decision + " this request?"
+        )
+      ) return;
+
+      approveButton.disabled = true;
+      rejectButton.disabled = true;
+      trashButton.disabled = true;
+
+      const { error } = await supabaseClient.rpc(
+        "decide_agent_approval",
+        {
+          p_request_id: request.id,
+          p_decision: decision,
+          p_note: null
+        }
+      );
+
+      if (error) {
+        alert("Approval update failed: " + error.message);
+        approveButton.disabled = false;
+        rejectButton.disabled = false;
+        trashButton.disabled = false;
+        return;
+      }
+
+      await loadApprovalRequests();
+      await loadActivityLogs();
+    }
+
+    approveButton.addEventListener("click", () => {
+      decideRequest("approved");
+    });
+
+    rejectButton.addEventListener("click", () => {
+      decideRequest("rejected");
+    });
+
     trashButton.addEventListener("click", async () => {
       trashButton.disabled = true;
       await moveToTrash("approval_requests", request.id);
       trashButton.disabled = false;
     });
-    card.append(title, description, mode, date, trashButton);
+
+    card.append(
+      title,
+      description,
+      mode,
+      date,
+      approveButton,
+      rejectButton,
+      trashButton
+    );
+
     container.appendChild(card);
   });
 }
+
 
 // SHARED TRASH SYSTEM
 const trashTables = {
