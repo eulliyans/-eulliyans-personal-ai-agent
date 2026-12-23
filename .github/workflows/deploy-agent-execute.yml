@@ -1,0 +1,38 @@
+
+name: Deploy EULLIYAN Agent Executor
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/eulliyan-agent-execute/**"
+      - ".github/workflows/deploy-agent-execute.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-eulliyan-agent-execute
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Deploy Agent Executor
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: |
+          supabase functions deploy eulliyan-agent-execute --project-ref "$SUPABASE_PROJECT_ID" --yes
