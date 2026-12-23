@@ -75,6 +75,58 @@ Deno.serve(async (req) => {
       );
     }
 
+    const ip = req.headers.get("cf-connecting-ip")?.trim();
+    if (!ip) {
+      return Response.json(
+        { error: "Unable to identify visitor." },
+        { status: 503, headers }
+      );
+    }
+    const hashBuffer = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(ip)
+    );
+    const keyHash = Array.from(new Uint8Array(hashBuffer))
+      .map(b => b.toString(16).padStart(2, "0"))
+      .join("");
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !serviceKey) {
+      return Response.json(
+        { error: "Rate limit service unavailable." },
+        { status: 503, headers }
+      );
+    }
+    const limitResponse = await fetch(
+      `${supabaseUrl}/rest/v1/rpc/check_public_chat_limit`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": serviceKey,
+          "Authorization": `Bearer ${serviceKey}`
+        },
+        body: JSON.stringify({
+          p_key_hash: keyHash,
+          p_limit: 5,
+          p_window_seconds: 60
+        })
+      }
+    );
+    if (!limitResponse.ok) {
+      return Response.json(
+        { error: "Rate limit check failed." },
+        { status: 503, headers }
+      );
+    }
+    const allowed = await limitResponse.json();
+    if (allowed !== true) {
+      return Response.json(
+        { error: "Too many messages. Please wait one minute." },
+        { status: 429, headers }
+      );
+    }
+
     const apiKey = Deno.env.get("GEMINI_API_KEY");
 
     if (!apiKey) {
