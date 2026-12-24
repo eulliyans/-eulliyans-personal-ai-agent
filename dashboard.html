@@ -333,136 +333,13 @@ video {
   font-size: 13px;
 }
 
-/* =========================================
-   BLOCK 2 — FORMS & INPUT CONTROLS
-========================================= */
-
-@media (max-width: 600px) {
-
-  /* FORM LAYOUT */
-
-  form {
-    width: 100%;
-    min-width: 0;
-  }
-
-  form label {
-    display: block;
-    width: 100%;
-    margin: 14px 0 7px;
-    color: var(--muted);
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  /* INPUTS */
-
-  input,
-  select,
-  textarea {
-    display: block;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    min-height: 45px;
-    padding: 11px 13px;
-    box-sizing: border-box;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    background: #0B202C;
-    color: var(--text);
-    font-size: 14px;
-    outline: none;
-  }
-
-  input:focus,
-  select:focus,
-  textarea:focus {
-    border-color: var(--aqua);
-    box-shadow: 0 0 0 2px rgba(82,217,232,.12);
-  }
-
-  input::placeholder,
-  textarea::placeholder {
-    color: #7899A4;
-  }
-
-  textarea {
-    min-height: 110px;
-    resize: vertical;
-    line-height: 1.6;
-  }
-
-  select {
-    appearance: auto;
-  }
-
-  input[type="checkbox"],
-  input[type="radio"] {
-    display: inline-block;
-    width: 18px;
-    min-height: 18px;
-    height: 18px;
-    vertical-align: middle;
-  }
-
-  input[type="file"] {
-    min-height: auto;
-    padding: 10px;
-  }
-
-  /* FORM BUTTONS */
-
-  form button,
-  form input[type="submit"] {
-    min-height: 44px;
-    max-width: 100%;
-    border-radius: 9px;
-  }
-
-  /* GENERAL BUTTONS */
-
-  button {
-    max-width: 100%;
-    min-height: 40px;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  /* FORM CARD SPACING */
-
-  form .card {
-    width: 100%;
-    min-width: 0;
-    margin-bottom: 15px;
-  }
-
-  /* SETTINGS & PROFILE TEXT */
-
-  .card label,
-  .page-section label {
-    overflow-wrap: anywhere;
-  }
-
-  /* PREVENT CONTENT OVERFLOW */
-
-  .page-section > *,
-  .card > * {
-    min-width: 0;
-    max-width: 100%;
-  }
-
-}
 
 /* =========================================
-   BLOCK 3 — MOBILE RESPONSIVE FINISH
-   NAVIGATION + CHAT + FINAL LAYOUT
+   RESPONSIVE MOBILE & TABLET LAYOUT
 ========================================= */
 
 /* TABLET */
-
 @media (min-width: 601px) and (max-width: 900px) {
-
   .sidebar {
     width: 205px;
     min-width: 205px;
@@ -474,15 +351,12 @@ video {
   }
 
   .stats {
-    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
 }
 
 /* MOBILE */
-
 @media (max-width: 600px) {
-
   html,
   body {
     width: 100%;
@@ -495,15 +369,11 @@ video {
     min-height: 100vh;
   }
 
-  /* MOBILE SIDEBAR */
-
   .sidebar {
     display: none;
     position: fixed;
     z-index: 999;
-    top: 0;
-    left: 0;
-    bottom: 0;
+    inset: 0 auto 0 0;
     width: min(280px, 85vw);
     min-width: 0;
     height: 100dvh;
@@ -516,15 +386,11 @@ video {
     display: flex;
   }
 
-  /* MAIN AREA */
-
   .main {
     width: 100%;
     min-width: 0;
     padding: 16px;
   }
-
-  /* TOPBAR */
 
   .topbar {
     align-items: flex-start;
@@ -555,8 +421,6 @@ video {
     font-size: 11px;
   }
 
-  /* WELCOME */
-
   .welcome {
     padding: 20px;
     border-radius: 14px;
@@ -567,10 +431,8 @@ video {
     font-size: 21px;
   }
 
-  /* STATISTICS */
-
   .stats {
-    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
@@ -578,19 +440,16 @@ video {
     font-size: 23px;
   }
 
-  /* GRIDS */
-
   .grid-two {
-    grid-template-columns: minmax(0,1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
   .card {
+    min-width: 0;
     padding: 16px;
     border-radius: 12px;
   }
-
-  /* PAGE CONTENT */
 
   .page-section {
     width: 100%;
@@ -601,37 +460,178 @@ video {
     font-size: 16px;
   }
 
-  /* BUTTON GROUPS */
-
-  .card button {
-    margin: 3px 2px;
+  /* FORM CONTROLS */
+  form {
+    width: 100%;
+    min-width: 0;
   }
 
-  /* APPROVAL & TRASH */
-
-  .card button,
-  .page-section button {
-    min-height: 42px;
+  form label {
+    display: block;
+    width: 100%;
+    margin: 14px 0 7px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
   }
 
-  /* CHAT AREA */
-
-  #chatMessages {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    display: block;
     width: 100%;
     min-width: 0;
     max-width: 100%;
+    box-sizing: border-box;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #0B202C;
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  select {
+    min-height: 45px;
+  }
+
+  textarea {
+    min-height: 90px;
+    resize: vertical;
+    line-height: 1.6;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--aqua);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(82,217,232,.12);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #7899A4;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    min-height: 18px;
+    vertical-align: middle;
+  }
+
+  input[type="file"] {
+    min-height: auto;
+    padding: 10px;
+  }
+
+  /* COMPACT ACTION BUTTONS */
+  button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .card button,
+  .page-section button {
+    min-height: 34px;
+    padding: 7px 11px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  form button {
+    min-height: 40px;
+    padding: 10px 14px;
+  }
+
+  /* CLIENT / TASK ACTIONS */
+  #savedClients .card button,
+  #clientTaskList .card button,
+  #personalProjectList .card button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-height: 32px;
+    margin: 4px 4px 2px 0;
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+
+  /* AI CHAT */
+  #agent > .card {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  #agent > .card > div:first-child {
+    padding: 13px !important;
+    gap: 9px !important;
+  }
+
+  #agent h3 {
+    font-size: 15px;
+  }
+
+  #aiChatToolbar {
+    padding: 9px 10px !important;
+    gap: 8px !important;
+  }
+
+  #aiChatToolbar button {
+    min-height: 35px;
+    padding: 7px 11px !important;
+    font-size: 12px;
+  }
+
+  #aiChatMessages {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 48vh !important;
+    min-height: 200px !important;
+    max-height: 55vh !important;
+    padding: 10px !important;
     overflow-x: hidden;
     overflow-y: auto;
+    overflow-wrap: anywhere;
     -webkit-overflow-scrolling: touch;
   }
 
-  #chatMessages > * {
+  #aiChatMessages > * {
     max-width: 100%;
     overflow-wrap: anywhere;
   }
 
-  /* TABLES */
+  #aiChatView > div:last-child {
+    padding: 10px !important;
+  }
 
+  #aiChatInput {
+    width: 100%;
+    min-height: 65px;
+    font-size: 14px;
+    padding: 10px !important;
+  }
+
+  #aiChatSend,
+  #aiChatView > div:last-child button {
+    min-height: 38px;
+    padding: 8px 12px !important;
+    font-size: 12px;
+  }
+
+  #aiChatHistoryView {
+    padding: 12px !important;
+  }
+
+  /* TABLES */
   .page-section table {
     display: block;
     width: 100%;
@@ -640,35 +640,28 @@ video {
     -webkit-overflow-scrolling: touch;
   }
 
-  /* LONG TEXT */
-
+  /* TEXT OVERFLOW */
   .card p,
   .card h2,
-  .card h3,
-  .card div {
+  .card h3 {
     overflow-wrap: anywhere;
   }
-
-  /* FOOTER */
 
   footer {
     text-align: center;
     font-size: 11px;
     padding: 18px 5px;
   }
-
 }
 
 /* SMALL PHONES */
-
 @media (max-width: 380px) {
-
   .main {
     padding: 12px;
   }
 
   .stats {
-    grid-template-columns: minmax(0,1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .topbar h1 {
@@ -678,9 +671,7 @@ video {
   .welcome {
     padding: 16px;
   }
-
 }
-
 
 </style>
 </head>
